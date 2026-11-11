@@ -8,7 +8,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 // Register an OAuth App at github.com/settings/developers and enable "Device Flow".
-const val CLIENT_ID = "YOUR_OAUTH_CLIENT_ID"
+const val CLIENT_ID = "Ov23li00LbkTI3vjQNs6"
 
 object GitHubApi {
     var token: String? = null
