@@ -7,7 +7,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 
-const val CLIENT_ID = "YOUR_OAUTH_CLIENT_ID"
+const val CLIENT_ID = "Ov23li00LbkTI3vjQNs6"
 
 object GitHubApi {
     var token: String? = null
