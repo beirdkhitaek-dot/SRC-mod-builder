@@ -1,0 +1,96 @@
+{
+  "mappings": {
+    "com/pvpranked/mixin/ChorusFruitClearCurrentExplosionMixin": {
+      "Lnet/minecraft/entity/LivingEntity;playSound(Lnet/minecraft/sound/SoundEvent;FF)V": "Lnet/minecraft/class_1309;method_5783(Lnet/minecraft/class_3414;FF)V",
+      "finishUsing": "Lnet/minecraft/class_1757;method_7861(Lnet/minecraft/class_1799;Lnet/minecraft/class_1937;Lnet/minecraft/class_1309;)Lnet/minecraft/class_1799;"
+    },
+    "com/pvpranked/mixin/DamageUtilBreachMixin": {
+      "Lnet/minecraft/entity/DamageUtil;getDamageLeft(FFF)F": "Lnet/minecraft/class_1280;method_5496(FFF)F",
+      "applyArmorToDamage": "Lnet/minecraft/class_1309;method_6132(Lnet/minecraft/class_1282;F)F"
+    },
+    "com/pvpranked/mixin/EnderPearlsClearCurrentExplosionMixin": {
+      "Lnet/minecraft/entity/Entity;onLanding()V": "Lnet/minecraft/class_1297;method_38785()V",
+      "onCollision": "Lnet/minecraft/class_1684;method_7488(Lnet/minecraft/class_239;)V"
+    },
+    "com/pvpranked/mixin/ExplosionLogging2Mixin": {
+      "attack": "Lnet/minecraft/class_1657;method_7324(Lnet/minecraft/class_1297;)V"
+    },
+    "com/pvpranked/mixin/ExplosionLoggingMixin": {
+      "Lnet/minecraft/enchantment/ProtectionEnchantment;transformExplosionKnockback(Lnet/minecraft/entity/LivingEntity;D)D": "Lnet/minecraft/class_1900;method_8237(Lnet/minecraft/class_1309;D)D",
+      "Lnet/minecraft/entity/Entity;setVelocity(Lnet/minecraft/util/math/Vec3d;)V": "Lnet/minecraft/class_1297;method_18799(Lnet/minecraft/class_243;)V",
+      "collectBlocksAndDamageEntities": "Lnet/minecraft/class_1927;method_8348()V"
+    },
+    "com/pvpranked/mixin/PlayerEntityAddMaceDamageMixin": {
+      "Lnet/minecraft/enchantment/EnchantmentHelper;getKnockback(Lnet/minecraft/entity/LivingEntity;)I": "Lnet/minecraft/class_1890;method_8205(Lnet/minecraft/class_1309;)I",
+      "attack": "Lnet/minecraft/class_1657;method_7324(Lnet/minecraft/class_1297;)V"
+    },
+    "com/pvpranked/mixin/PlayerEntityClearCurrentExplosionMixin": {
+      "Lnet/minecraft/entity/LivingEntity;handleFallDamage(FFLnet/minecraft/entity/damage/DamageSource;)Z": "Lnet/minecraft/class_1309;method_5747(FFLnet/minecraft/class_1282;)Z",
+      "handleFallDamage": "Lnet/minecraft/class_1657;method_5747(FFLnet/minecraft/class_1282;)Z",
+      "slowMovement": "Lnet/minecraft/class_1657;method_5844(Lnet/minecraft/class_2680;Lnet/minecraft/class_243;)V"
+    },
+    "com/pvpranked/mixin/ServerPlayInteractionManagerChangeGamemodeClearCurrentExplosionMixin": {
+      "Lnet/minecraft/server/world/ServerWorld;updateSleepingPlayers()V": "Lnet/minecraft/class_3218;method_8448()V",
+      "changeGameMode": "Lnet/minecraft/class_3225;method_30118(Lnet/minecraft/class_1934;)Z"
+    },
+    "com/pvpranked/mixin/ServerPlayNetworkHandlerClearCurrentExplosionMixin": {
+      "Lnet/minecraft/server/network/ServerPlayerEntity;increaseTravelMotionStats(DDD)V": "Lnet/minecraft/class_3222;method_7282(DDD)V",
+      "onPlayerMove": "Lnet/minecraft/class_3244;method_12063(Lnet/minecraft/class_2828;)V"
+    },
+    "com/pvpranked/mixin/ServerPlayerParticleMixin": {
+      "fall": "Lnet/minecraft/class_3222;method_5623(DZLnet/minecraft/class_2680;Lnet/minecraft/class_2338;)V"
+    },
+    "com/pvpranked/mixin/WindChargeExplosionMixin": {
+      "Lnet/minecraft/entity/Entity;damage(Lnet/minecraft/entity/damage/DamageSource;F)Z": "Lnet/minecraft/class_1297;method_5643(Lnet/minecraft/class_1282;F)Z",
+      "collectBlocksAndDamageEntities": "Lnet/minecraft/class_1927;method_8348()V"
+    }
+  },
+  "data": {
+    "named:intermediary": {
+      "com/pvpranked/mixin/ChorusFruitClearCurrentExplosionMixin": {
+        "Lnet/minecraft/entity/LivingEntity;playSound(Lnet/minecraft/sound/SoundEvent;FF)V": "Lnet/minecraft/class_1309;method_5783(Lnet/minecraft/class_3414;FF)V",
+        "finishUsing": "Lnet/minecraft/class_1757;method_7861(Lnet/minecraft/class_1799;Lnet/minecraft/class_1937;Lnet/minecraft/class_1309;)Lnet/minecraft/class_1799;"
+      },
+      "com/pvpranked/mixin/DamageUtilBreachMixin": {
+        "Lnet/minecraft/entity/DamageUtil;getDamageLeft(FFF)F": "Lnet/minecraft/class_1280;method_5496(FFF)F",
+        "applyArmorToDamage": "Lnet/minecraft/class_1309;method_6132(Lnet/minecraft/class_1282;F)F"
+      },
+      "com/pvpranked/mixin/EnderPearlsClearCurrentExplosionMixin": {
+        "Lnet/minecraft/entity/Entity;onLanding()V": "Lnet/minecraft/class_1297;method_38785()V",
+        "onCollision": "Lnet/minecraft/class_1684;method_7488(Lnet/minecraft/class_239;)V"
+      },
+      "com/pvpranked/mixin/ExplosionLogging2Mixin": {
+        "attack": "Lnet/minecraft/class_1657;method_7324(Lnet/minecraft/class_1297;)V"
+      },
+      "com/pvpranked/mixin/ExplosionLoggingMixin": {
+        "Lnet/minecraft/enchantment/ProtectionEnchantment;transformExplosionKnockback(Lnet/minecraft/entity/LivingEntity;D)D": "Lnet/minecraft/class_1900;method_8237(Lnet/minecraft/class_1309;D)D",
+        "Lnet/minecraft/entity/Entity;setVelocity(Lnet/minecraft/util/math/Vec3d;)V": "Lnet/minecraft/class_1297;method_18799(Lnet/minecraft/class_243;)V",
+        "collectBlocksAndDamageEntities": "Lnet/minecraft/class_1927;method_8348()V"
+      },
+      "com/pvpranked/mixin/PlayerEntityAddMaceDamageMixin": {
+        "Lnet/minecraft/enchantment/EnchantmentHelper;getKnockback(Lnet/minecraft/entity/LivingEntity;)I": "Lnet/minecraft/class_1890;method_8205(Lnet/minecraft/class_1309;)I",
+        "attack": "Lnet/minecraft/class_1657;method_7324(Lnet/minecraft/class_1297;)V"
+      },
+      "com/pvpranked/mixin/PlayerEntityClearCurrentExplosionMixin": {
+        "Lnet/minecraft/entity/LivingEntity;handleFallDamage(FFLnet/minecraft/entity/damage/DamageSource;)Z": "Lnet/minecraft/class_1309;method_5747(FFLnet/minecraft/class_1282;)Z",
+        "handleFallDamage": "Lnet/minecraft/class_1657;method_5747(FFLnet/minecraft/class_1282;)Z",
+        "slowMovement": "Lnet/minecraft/class_1657;method_5844(Lnet/minecraft/class_2680;Lnet/minecraft/class_243;)V"
+      },
+      "com/pvpranked/mixin/ServerPlayInteractionManagerChangeGamemodeClearCurrentExplosionMixin": {
+        "Lnet/minecraft/server/world/ServerWorld;updateSleepingPlayers()V": "Lnet/minecraft/class_3218;method_8448()V",
+        "changeGameMode": "Lnet/minecraft/class_3225;method_30118(Lnet/minecraft/class_1934;)Z"
+      },
+      "com/pvpranked/mixin/ServerPlayNetworkHandlerClearCurrentExplosionMixin": {
+        "Lnet/minecraft/server/network/ServerPlayerEntity;increaseTravelMotionStats(DDD)V": "Lnet/minecraft/class_3222;method_7282(DDD)V",
+        "onPlayerMove": "Lnet/minecraft/class_3244;method_12063(Lnet/minecraft/class_2828;)V"
+      },
+      "com/pvpranked/mixin/ServerPlayerParticleMixin": {
+        "fall": "Lnet/minecraft/class_3222;method_5623(DZLnet/minecraft/class_2680;Lnet/minecraft/class_2338;)V"
+      },
+      "com/pvpranked/mixin/WindChargeExplosionMixin": {
+        "Lnet/minecraft/entity/Entity;damage(Lnet/minecraft/entity/damage/DamageSource;F)Z": "Lnet/minecraft/class_1297;method_5643(Lnet/minecraft/class_1282;F)Z",
+        "collectBlocksAndDamageEntities": "Lnet/minecraft/class_1927;method_8348()V"
+      }
+    }
+  }
+}
