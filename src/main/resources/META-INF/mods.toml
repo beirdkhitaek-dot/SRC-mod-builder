@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="faithfulmace"
+version="1.1.1"
+displayName="Faithful Mace"
+authors="PVP Ranked (Forge port by Chukl)"
+logoFile="assets/faithfulmace/icon.png"
+description="A backport of the mace, its enchantments and the wind charge."
+
+[[dependencies.faithfulmace]]
+modId="forge"
+mandatory=true
+versionRange="[47.2,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.faithfulmace]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"

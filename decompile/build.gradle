@@ -1,8 +1,0 @@
-plugins { id 'fabric-loom' version '1.7.4' }
-repositories { flatDir { dirs 'libs' } }
-dependencies {
-    minecraft 'com.mojang:minecraft:1.20.1'
-    mappings loom.officialMojangMappings()
-    modImplementation 'local:faithfulmace:1.1.1'
-}
-tasks.register('resolve') { doLast { configurations.compileClasspath.files.each { println it } } }
