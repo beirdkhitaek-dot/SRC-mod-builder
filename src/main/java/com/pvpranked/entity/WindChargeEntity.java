@@ -60,7 +60,7 @@ public class WindChargeEntity extends AbstractHurtingProjectile {
             LivingEntity owner = this.getOwner() instanceof LivingEntity living ? living : null;
             Entity target = result.getEntity();
             if (owner != null) owner.setLastHurtMob(target);
-            DamageSource source = this.damageSources().source(FaithfulMace.MACE_SMASH, this, owner);
+            DamageSource source = new DamageSource(this.level().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getHolderOrThrow(FaithfulMace.MACE_SMASH), this, owner);
             if (target.hurt(source, 1.0F) && target instanceof LivingEntity living && owner != null) {
                 EnchantmentHelper.doPostDamageEffects(owner, living);
             }
