@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "laghelper",
+  "version": "${version}",
+  "name": "Lag Helper",
+  "description": "Warns, then clears dropped items and XP orbs on a timer. Never touches TNT, falling blocks, mobs or any other vanilla mechanic.",
+  "authors": ["catnationsmp"],
+  "license": "MIT",
+  "environment": "server",
+  "entrypoints": { "main": ["com.catnations.laghelper.LagHelper"] },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

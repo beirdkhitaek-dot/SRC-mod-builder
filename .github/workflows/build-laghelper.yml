@@ -1,0 +1,36 @@
+name: Build laghelper (Fabric 1.21.11)
+on:
+  push:
+    paths: ['mods/laghelper/**', '.github/workflows/build-laghelper.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.2.1
+      - name: Build jar
+        working-directory: mods/laghelper
+        run: gradle build --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: laghelper-1.0.0.jar
+          path: mods/laghelper/build/libs/laghelper-1.0.0.jar
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="laghelper-v1.0.0-build${{ github.run_number }}"
+          gh release create "$TAG" mods/laghelper/build/libs/laghelper-1.0.0.jar \
+            --title "laghelper 1.0.0 (Fabric 1.21.11)" \
+            --notes "Lag Helper 1.0.0 for Fabric 1.21.11 (server-side). Clears dropped items and XP orbs only. Put the jar in the server mods folder with Fabric API."
