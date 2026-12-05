@@ -1,0 +1,36 @@
+name: Build droptags (Fabric 1.21.11)
+on:
+  push:
+    paths: ['mods/droptags/**', '.github/workflows/build-droptags.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.0"
+      - name: Build jar
+        working-directory: mods/droptags
+        run: gradle build --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: droptags-1.0.0.jar
+          path: mods/droptags/build/libs/droptags-1.0.0.jar
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="droptags-v1.0.0-build${{ github.run_number }}"
+          gh release create "$TAG" mods/droptags/build/libs/droptags-1.0.0.jar \
+            --title "droptags 1.0.0 (Fabric 1.21.11)" \
+            --notes "dropTags 1.0.0 for Fabric 1.21.11 (client-side). Shows item name and stack count above dropped items. Put the jar in your own mods folder with Fabric API; edit config/droptags.properties to change range."
