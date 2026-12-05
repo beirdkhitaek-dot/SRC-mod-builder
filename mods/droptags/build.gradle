@@ -7,11 +7,17 @@ version = project.mod_version
 group = project.maven_group
 base { archivesName = project.archives_base_name }
 
+repositories {
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    // Optional: only needed to compile the Mod Menu entrypoint. Players do not need it to run dropTags.
+    modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 }
 
 processResources {

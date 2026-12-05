@@ -24,13 +24,13 @@ jobs:
         run: gradle build --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: droptags-1.0.0.jar
-          path: mods/droptags/build/libs/droptags-1.0.0.jar
+          name: droptags-2.0.0.jar
+          path: mods/droptags/build/libs/droptags-2.0.0.jar
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="droptags-v1.0.0-build${{ github.run_number }}"
-          gh release create "$TAG" mods/droptags/build/libs/droptags-1.0.0.jar \
-            --title "droptags 1.0.0 (Fabric 1.21.11)" \
-            --notes "dropTags 1.0.0 for Fabric 1.21.11 (client-side). Shows item name and stack count above dropped items. Put the jar in your own mods folder with Fabric API; edit config/droptags.properties to change range."
+          TAG="droptags-v2.0.0-build${{ github.run_number }}"
+          gh release create "$TAG" mods/droptags/build/libs/droptags-2.0.0.jar \
+            --title "droptags 2.0.0 (Fabric 1.21.11)" \
+            --notes "dropTags 2.0.0 for Fabric 1.21.11 (client-side). What is new: rarity-colored item names with gray xN count, an in-game settings screen (needs Mod Menu), and a singleplayer-only Seed Analyzer button. How to use: put the jar and Fabric API in your mods folder, install Mod Menu, then open Mods > dropTags > Config."

@@ -3,16 +3,20 @@
   "id": "droptags",
   "version": "${version}",
   "name": "dropTags",
-  "description": "Shows the item name and stack count above dropped items. Client-side display only; it uses information the game already sends you.",
+  "description": "Shows the item name and stack count above dropped items, with a Mod Menu config screen and a singleplayer-only seed analyzer. Client-side display only.",
   "authors": ["catnationsmp"],
   "license": "MIT",
   "icon": "assets/droptags/icon.png",
   "environment": "client",
-  "entrypoints": { "client": ["com.droptags.DropTags"] },
+  "entrypoints": {
+    "client": ["com.droptags.DropTags"],
+    "modmenu": ["com.droptags.DropTagsModMenu"]
+  },
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.11",
     "java": ">=21",
     "fabric-api": "*"
-  }
+  },
+  "suggests": { "modmenu": "*" }
 }
