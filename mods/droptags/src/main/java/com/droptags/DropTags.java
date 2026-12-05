@@ -8,6 +8,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -35,6 +36,10 @@ public class DropTags implements ClientModInitializer {
     /** Opens the config screen directly, with no Mod Menu/key-library dependency. Default: unbound. */
     private static KeyMapping openConfigKey;
 
+    /** 1.21.11 replaced the raw string category with a registered Category object. */
+    private static final KeyMapping.Category CATEGORY =
+            KeyMapping.Category.register(ResourceLocation.fromNamespaceAndPath("droptags", "general"));
+
     @Override
     public void onInitializeClient() {
         DropTagsConfig.load();
@@ -44,7 +49,7 @@ public class DropTags implements ClientModInitializer {
                 "key.droptags.open_config",
                 InputConstants.Type.KEYSYM,
                 InputConstants.UNKNOWN.getValue(), // unbound by default; set in Controls > dropTags
-                "category.droptags"
+                CATEGORY
         ));
     }
 
