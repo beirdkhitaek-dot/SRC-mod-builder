@@ -1,8 +1,11 @@
 package com.droptags;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -29,13 +32,29 @@ public class DropTags implements ClientModInitializer {
     /** Items we tagged, by entity id, so we can remove tags we added. */
     private final Map<Integer, ItemEntity> tagged = new HashMap<>();
 
+    /** Opens the config screen directly, with no Mod Menu/key-library dependency. Default: unbound. */
+    private static KeyMapping openConfigKey;
+
     @Override
     public void onInitializeClient() {
         DropTagsConfig.load();
         ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
+
+        openConfigKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.droptags.open_config",
+                InputConstants.Type.KEYSYM,
+                InputConstants.UNKNOWN.getValue(), // unbound by default; set in Controls > dropTags
+                "category.droptags"
+        ));
     }
 
     private void onTick(Minecraft client) {
+        while (openConfigKey != null && openConfigKey.consumeClick()) {
+            if (client.screen == null) {
+                client.setScreen(new DropTagsConfigScreen(null));
+            }
+        }
+
         if (client.level == null || client.player == null) {
             tagged.clear();
             return;

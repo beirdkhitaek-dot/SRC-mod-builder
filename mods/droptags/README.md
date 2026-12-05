@@ -26,3 +26,18 @@ Each tick nearby ItemEntity objects get a LOCAL-only custom name; the vanilla re
 - Mod Menu is `modCompileOnly` plus an optional "modmenu" entrypoint; the mod runs fine without it.
 - Install on the CLIENT (your own mods folder), not on Minehut. Needs Fabric API.
 - Output: `build/libs/droptags-2.0.0.jar` (not the -sources jar).
+
+## Fix applied (blank/blurred config screen)
+`DropTagsConfigScreen.render()` was missing a `this.renderBackground(graphics, mouseX, mouseY, delta)`
+call before `super.render(...)`. Without it, only the vanilla blur/dirt background draws and the
+panel/buttons never paint on top — this is almost certainly what caused the "just blur, shows nothing"
+report. Also set `isPauseScreen()` to false so the game doesn't pause oddly behind it.
+
+## New: keybind to open the config directly
+A key binding (`key.droptags.open_config`, category `dropTags`, unbound by default — set it in
+Controls) now opens `DropTagsConfigScreen` directly via `Minecraft.setScreen`, bypassing Mod Menu
+entirely. Useful both as a convenience and to isolate whether a blank screen is dropTags' own bug
+or a Mod Menu/theme conflict (if the keybind path also renders blank, the bug is in our screen; if
+it's fine via keybind but blank via Mod Menu, it's a Mod Menu/theme interaction).
+
+Depends on `fabric-key-binding-api-v1` (part of Fabric API, already a dependency).
