@@ -1,0 +1,168 @@
+hash-format = "sha256"
+
+[[files]]
+file = "ChuklFPSLauncher/VersionIcon.png"
+hash = "60fb007b0ab6c8115d58b8b01ab57e04e6e996552122bd0a52b29ed4fd7a8274"
+
+[[files]]
+file = "ZalithLauncher/VersionIcon.png"
+hash = "60fb007b0ab6c8115d58b8b01ab57e04e6e996552122bd0a52b29ed4fd7a8274"
+
+[[files]]
+file = "icon.png"
+hash = "60fb007b0ab6c8115d58b8b01ab57e04e6e996552122bd0a52b29ed4fd7a8274"
+
+[[files]]
+file = "mods/3dskinlayers.pw.toml"
+hash = "655898cff0e2a84d8462c76979978408598a605e8ddfe0fe402eed19f7ad0f43"
+metafile = true
+
+[[files]]
+file = "mods/appleskin.pw.toml"
+hash = "ca3ae2608987185814c118388f28057f729d866ee1abbc97f3650141d213fa35"
+metafile = true
+
+[[files]]
+file = "mods/axolotlclient.pw.toml"
+hash = "ee1320e7c54448d1aad66687b0b981fbd585053c320d1f4a1f2518120a24bc5d"
+metafile = true
+
+[[files]]
+file = "mods/better-ping-display-fabric.pw.toml"
+hash = "222051963124274280e95417029d355d16cd6806af884217f834a6d599af6dc9"
+metafile = true
+
+[[files]]
+file = "mods/chat-heads.pw.toml"
+hash = "4a07fd6f3a67de6bd7b31f8242eaff94ae2f5ec0d7e7bdced7750cdc542ac64e"
+metafile = true
+
+[[files]]
+file = "mods/cloth-config.pw.toml"
+hash = "a06ef129798265e0d7249426fb0ed5c506725b0460dc3dfdb975b8978480895e"
+metafile = true
+
+[[files]]
+file = "mods/controlling.pw.toml"
+hash = "d8e2eb843f684b6abe48010c4ebf3e1300bd0fe9a4132e2744757d850171f4b7"
+metafile = true
+
+[[files]]
+file = "mods/cookeymod.pw.toml"
+hash = "793c3964d98877d821a95abe34236eeadcd046b015e6922832b595b7caec7e39"
+metafile = true
+
+[[files]]
+file = "mods/dynamic-fps.pw.toml"
+hash = "481192fb349be87304022d2801bdf77be7082217fcdedf15a8f5da0a4e1a5ba5"
+metafile = true
+
+[[files]]
+file = "mods/entityculling.pw.toml"
+hash = "d1386f07dbb27ddc1d507772e7618dd40cbbdb2bfc08400049608e939ea3e034"
+metafile = true
+
+[[files]]
+file = "mods/fabric-api.pw.toml"
+hash = "2344610cf27ef03c56735743cc94ad46ea6088baa69b9474d37557f2df0c404d"
+metafile = true
+
+[[files]]
+file = "mods/fabric-language-kotlin.pw.toml"
+hash = "df3067d110b603115321ce67f9839cdbd9d7105551215b8e354f8d058fa8511d"
+metafile = true
+
+[[files]]
+file = "mods/fastquit.pw.toml"
+hash = "4657d883a293eff316a0a2a84da0d8b6f49ca1dee9611c86be513ae96ca33a89"
+metafile = true
+
+[[files]]
+file = "mods/ferrite-core.pw.toml"
+hash = "816b735b2ad505476201800a99f527e61b392b712b9d20ca9edcce05f412fe87"
+metafile = true
+
+[[files]]
+file = "mods/immediatelyfast.pw.toml"
+hash = "9cb9fbb7431ed58a8bb7bf25d1b9fcc8706fc57400db7acffef06e25971552fa"
+metafile = true
+
+[[files]]
+file = "mods/krypton.pw.toml"
+hash = "8f6e0157b42ba668c0ba9aa7eff94b3b91a8f58bcd357e574d70a7b160d4337c"
+metafile = true
+
+[[files]]
+file = "mods/lithium.pw.toml"
+hash = "8c7aec9e376eb3f10da62109594e1ac6b7bc92da8e9c080f8f8f5a736051f339"
+metafile = true
+
+[[files]]
+file = "mods/modmenu.pw.toml"
+hash = "36ea33b64dfa96d2cec992c7f6f25008f5786f3ebfbfa27774c4422192f890f2"
+metafile = true
+
+[[files]]
+file = "mods/moreculling.pw.toml"
+hash = "e4b9192ce7f54715dde7eb682ebab23aaaac10658b1bd08ba553a5f99b0124d1"
+metafile = true
+
+[[files]]
+file = "mods/mouse-tweaks.pw.toml"
+hash = "44f00c1a0e3d4f8717e805c30c862a597e7856472e72637800fd1a38d73fbd08"
+metafile = true
+
+[[files]]
+file = "mods/not-enough-animations.pw.toml"
+hash = "c7c6228150f711b960ed0c81f6f46319b5ebd0a9626c56de1175c81b2fb26fca"
+metafile = true
+
+[[files]]
+file = "mods/placeholder-api.pw.toml"
+hash = "ab6def9d98d3f5bf12f78845bdb770a19d5ca590c571e60184e537ffa14dcbee"
+metafile = true
+
+[[files]]
+file = "mods/reeses-sodium-options.pw.toml"
+hash = "fe5197c1ff93667ad71cfe1e49bae3815b27b2a2e2c68a23911ccc0fcde8e0d4"
+metafile = true
+
+[[files]]
+file = "mods/scalablelux.pw.toml"
+hash = "720bb2b33170f46ae5cbde5ee0d00284c592eb1fdeb8ae2de19d02d26f5f03a6"
+metafile = true
+
+[[files]]
+file = "mods/searchables.pw.toml"
+hash = "a17a9c598d984e4ff28d0945dd0e8bf94b3125b1d669226b4ad736543dacef3f"
+metafile = true
+
+[[files]]
+file = "mods/shulkerboxtooltip.pw.toml"
+hash = "b6bfc77087bc686cf7b9db7ab49150e39d11e32fd2b54dc28e90711f470708c4"
+metafile = true
+
+[[files]]
+file = "mods/sodium-extra.pw.toml"
+hash = "9677a789e5a64f3ce2a64f29981f8953e9044bba8dcde37190fed40854585113"
+metafile = true
+
+[[files]]
+file = "mods/sodium.pw.toml"
+hash = "e3e3f0682b5f1fcd32fc8dea2b6f7da7aca9dfcee5855bd76afd017051b247a3"
+metafile = true
+
+[[files]]
+file = "mods/visuality.pw.toml"
+hash = "c2d60fe1718d4d8e8a9102dc18cebfd9ccf0ac761d6ab3b8c00acec2a3c0271d"
+metafile = true
+
+[[files]]
+file = "mods/yacl.pw.toml"
+hash = "1113d43c39a9866252a83ee50d16aa3ce6fcf749acd84d58b05ca09eba4d187b"
+metafile = true
+
+[[files]]
+file = "mods/zoomify.pw.toml"
+hash = "0d3405e537262b4afe76df6c9a884d1a7acbf5b6152109f4cc14b76a3551af7b"
+metafile = true

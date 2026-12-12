@@ -1,0 +1,13 @@
+name = "CookeyMod"
+filename = "cookeymod-vanilla-1.7.14+1.21.11.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/LF4WFeMi/versions/WKf16zXo/cookeymod-vanilla-1.7.14%2B1.21.11.jar"
+hash-format = "sha512"
+hash = "a2d3655366ddf4e810ebde460182daa62ecabea03de0519ec9b447b3dbee0a033eb3820ff381c413b9a940c1018b44ae0869c34dfd88bc1342bc65d95afb343c"
+
+[update]
+[update.modrinth]
+mod-id = "LF4WFeMi"
+version = "WKf16zXo"

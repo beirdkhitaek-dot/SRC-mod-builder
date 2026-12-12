@@ -1,0 +1,13 @@
+name = "AxolotlClient - Customizable HUD & Client QoL Features"
+filename = "AxolotlClient-3.2.2+1.21.11.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/p2rxzX0q/versions/tnjfhGPT/AxolotlClient-3.2.2%2B1.21.11.jar"
+hash-format = "sha512"
+hash = "ee69ba12ff8aa32d719677c0d3dde327fdb994e68fcd1a07609138572d76c37a1643b2cfd2c02c70817c787928b859740b9386712c0f19056ddbd7672ec3fab1"
+
+[update]
+[update.modrinth]
+mod-id = "p2rxzX0q"
+version = "tnjfhGPT"

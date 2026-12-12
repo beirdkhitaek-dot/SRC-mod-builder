@@ -1,0 +1,13 @@
+name = "Lite PvP"
+author = "beirdkhitaek-dot"
+version = "2.0.0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "91f8b730952d55c0d642c90ec686287364f519fc9471e9bc177ad73872dd0ddc"
+
+[versions]
+fabric = "0.20.1"
+minecraft = "1.21.11"
