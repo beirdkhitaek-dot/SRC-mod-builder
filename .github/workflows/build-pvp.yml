@@ -1,0 +1,108 @@
+name: Build Lite PvP modpack (1.21.11)
+on:
+  push:
+    paths: ['lite-pvp/**', '.github/workflows/build-pvp.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lite-pvp-${{ github.ref }}
+
+jobs:
+  lite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Install packwiz
+        run: |
+          go install github.com/packwiz/packwiz@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Create the pack (first run only)
+        run: |
+          [ -f lite-pvp/pack.toml ] || lite-pvp/setup.sh
+
+      - name: Add the icon
+        run: |
+          # icon.png in the pack, plus the path ZalithLauncher reads as the version icon
+          for p in ZalithLauncher/VersionIcon.png ChuklFPSLauncher/VersionIcon.png; do
+            mkdir -p "lite-pvp/$(dirname "$p")"
+            [ "$p" = icon.png ] || cp lite-pvp/icon.png "lite-pvp/$p"
+          done
+          cd lite-pvp && packwiz refresh
+
+      - name: Export .mrpack
+        id: export
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' lite-pvp/pack.toml | head -1)
+          OUT="Lite-PvP-$VERSION-1.21.11.mrpack"
+          (cd lite-pvp && packwiz modrinth export -o "../$OUT")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "file=$OUT" >> "$GITHUB_OUTPUT"
+
+      - name: Check the .mrpack
+        env:
+          OUT: ${{ steps.export.outputs.file }}
+        run: |
+          unzip -p "$OUT" modrinth.index.json > index.json
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$(jq -r .dependencies.minecraft index.json)" = "1.21.11" ] || fail "wrong Minecraft version"
+          [ "$(jq -r '.dependencies["fabric-loader"]' index.json)" != "null" ] || fail "no Fabric loader"
+          WANT=$(ls lite-pvp/mods/*.pw.toml | wc -l)
+          GOT=$(jq '.files | length' index.json)
+          [ "$WANT" -eq "$GOT" ] || fail "expected $WANT mods, the pack has $GOT"
+          jq -e '.files | all(.hashes.sha1 and .hashes.sha512 and (.downloads[0] | startswith("https://cdn.modrinth.com/")))' index.json >/dev/null || fail "bad hash or download link"
+          unzip -l "$OUT" | grep -q "overrides/icon.png" || fail "icon missing"
+          SKIPPED=$(paste -sd' ' lite-pvp/skipped.txt)
+          echo "::notice title=Lite PvP::$GOT mods, Fabric loader $(jq -r '.dependencies["fabric-loader"]' index.json). Skipped: ${SKIPPED:-none}"
+          echo "::notice title=Mods::$(jq -r '[.files[].path | sub("mods/";"")] | join(", ")' index.json)"
+
+      - name: Save the pack files to the repo
+        if: github.ref_type == 'branch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lite-pvp
+          git diff --cached --quiet && exit 0
+          git commit -m "Lite PvP: update packwiz files [skip ci]"
+          git pull --rebase
+          git push
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.export.outputs.file }}
+          path: ${{ steps.export.outputs.file }}
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.export.outputs.version }}
+          OUT: ${{ steps.export.outputs.file }}
+        run: |
+          {
+            echo "## What's new"
+            echo "Lite PvP $VERSION, the PvP update: now on Minecraft 1.21.11, with a customizable HUD (AxolotlClient), PvP tweaks (CookeyMod) and nicer visuals. No cheat mods."
+            echo
+            echo "## How to use"
+            echo "1. Download $OUT below."
+            echo "2. In ZalithLauncher 2, import it as a modpack."
+            echo "3. Wait for the downloads to finish, then launch the new version."
+            echo "4. Set up the HUD from the AxolotlClient settings in Mod Menu. Check your server's rules before using HUD or animation mods."
+            echo
+            echo "## Mods"
+            jq -r '.files[].path | "- " + sub("mods/";"")' index.json
+            if [ -s lite-pvp/skipped.txt ]; then
+              echo
+              echo "Not included (no 1.21.8 Fabric version): $(paste -sd' ' lite-pvp/skipped.txt)"
+            fi
+          } > notes.md
+          gh release create "lite-pvp-v$VERSION-build${{ github.run_number }}" "$OUT" \
+            --target "$GITHUB_SHA" \
+            --title "Lite PvP $VERSION - PvP Update (Minecraft 1.21.11 Fabric)" \
+            --notes-file notes.md
