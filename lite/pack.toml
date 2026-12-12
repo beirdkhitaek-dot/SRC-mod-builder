@@ -1,0 +1,13 @@
+name = "Lite"
+author = "beirdkhitaek-dot"
+version = "1.0.0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "6464679c9d87b513964bc6c57f13c15e3f173516ccf895b69c105298ce3e7211"
+
+[versions]
+fabric = "0.20.1"
+minecraft = "1.21.8"
