@@ -1,5 +1,24 @@
 # SRC-mod-builder
 
+## Lite PvP modpack
+
+**Minecraft 1.21.11 (Fabric)**, version 2.0.0. 31 mods, no cheat or hacked-client mods. Everything in Lite below (except ModernFix, which has no version for it), plus:
+
+| Mod | What it does |
+| --- | --- |
+| AxolotlClient | Customizable HUD (keystrokes, CPS, armor, potion timers, crosshair) |
+| CookeyMod | PvP-client style visual tweaks |
+| Better Ping Display | Ping as a number in the player list |
+| 3D Skin Layers | 3D outer layer on player skins |
+| Not Enough Animations | First-person animations shown in third person |
+| Visuality | Extra particles |
+| Chat Heads | Player face next to chat messages |
+| ShulkerBox Tooltip | Preview what is inside a shulker box |
+| Mouse Tweaks | Faster inventory dragging |
+| Controlling | Search the key bindings screen |
+
+Download `Lite-PvP-2.0.0-1.21.11.mrpack` from [Releases](https://github.com/beirdkhitaek-dot/SRC-mod-builder/releases) and import it the same way as Lite. The project is in `lite-pvp/`, built by `.github/workflows/build-pvp.yml`. Check your server's rules before using HUD or animation mods.
+
 ## Lite modpack
 
 A light performance and quality-of-life modpack for **Minecraft 1.21.8 (Fabric)**, version 1.0.0. No shaders, no cheat or hacked-client mods.
