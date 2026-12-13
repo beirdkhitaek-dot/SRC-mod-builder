@@ -1,5 +1,28 @@
 # SRC-mod-builder
 
+## Mobile support (Petey Client + Petey+ on PojavLauncher / Zalith)
+
+![logo](logo.png)
+
+Makes Petey Client and the Petey+ addon (Minecraft 1.21.11, Fabric) start and be usable on Android launchers. The client's menu is drawn with Dear ImGui, whose bundled natives only exist for Windows, macOS and Linux x86_64, so on a phone the menu could not load. On a phone the mod now uses a touch menu built only from Minecraft's own buttons.
+
+**Install on PojavLauncher / ZalithLauncher**
+1. Make a Fabric 1.21.11 version and install Fabric API.
+2. Download the two artifacts from the latest "Petey" run in the Actions tab: `petey-client-mobile` and `petey-paid-mobile`.
+3. Put `petey-client-1.0.3-mobile.1.jar` and `petey-paid-1.0.3-mobile.1.jar` in that version's `mods` folder (the original client jar also works, the patched one just skips ImGui cleanly).
+4. Pick the MobileGlues renderer if you can.
+5. In the game, open the menu with the **Petey Client** button on the pause screen, or type `/petey` in chat. Tap a category, tap a module name for its settings, tap ON/OFF to switch it. Use Up / Down to scroll.
+
+**How it decides it is on a phone:** Pojav / Zalith environment variables or system properties, Android paths, or 64-bit ARM Linux without a desktop. Force it with `-Dpetey.mobile=true` (or `false`). Pass `-Dpetey.plainmenu=false` to try ImGui anyway.
+
+**Known limits**
+- Not tested on a real phone yet.
+- The ImGui HUD (HUD panels, toasts, ESP labels drawn with ImGui) is off on phones; modules still run.
+- Text boxes, colour pickers and list settings cannot be edited in the touch menu, only shown. Change them on PC and the config is kept.
+- Windows-only extras (Spotify media reader, stream tools, Discord pipe) do nothing on Android. The TunnelFly dashboard may not open a browser.
+- The best-effort ImGui aarch64 natives job (`imgui-natives-linux-aarch64` artifact, only if it builds) is not bundled in the jars and is untested. Try it with `-Dimgui.library.path=<folder>`.
+- The Petey client is All Rights Reserved. Keep this repo private and do not publish the jars, decompiled sources or artifacts.
+
 ## Lite PvP modpack
 
 **Minecraft 1.21.11 (Fabric)**, version 2.0.0. 31 mods, no cheat or hacked-client mods. Everything in Lite below (except ModernFix, which has no version for it), plus:
