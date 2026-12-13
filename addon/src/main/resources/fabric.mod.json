@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "petey-paid",
+  "version": "1.0.3",
+  "name": "Petey+",
+  "description": "Petey's TunnelFly Base Finder and Staff Alerts. Needs Petey Client. Extracted standalone.",
+  "authors": ["Petey"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "petey-addon": [
+      "com.petey.paid.PeteyPaid"
+    ]
+  },
+  "mixins": [
+    "petey-paid.mixins.json"
+  ],
+  "depends": {
+    "petey-addon": ">=1.0.0",
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

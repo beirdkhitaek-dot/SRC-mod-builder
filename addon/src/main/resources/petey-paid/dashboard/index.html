@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>TunnelFly</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, "Segoe UI", sans-serif; }
+  body { margin: 0 auto; max-width: 980px; padding: 16px; line-height: 1.3; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 28px 0 8px; }
+  .small { font-size: 14px; opacity: 0.75; }
+  #doing { font-size: 44px; font-weight: 700; margin: 8px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 20px; }
+  .cell.wide { grid-column: span 2; }
+  .cell .label { font-size: 14px; opacity: 0.75; }
+  .cell .value { font-size: 30px; font-weight: 600; }
+  #last { font-size: 16px; margin-top: 10px; word-break: break-word; }
+  .buttons { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  button { font: inherit; font-size: 20px; padding: 10px 22px; cursor: pointer; }
+  #message { font-size: 16px; min-height: 22px; margin-top: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 22px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid rgba(128, 128, 128, 0.35); }
+  th { font-size: 14px; font-weight: 600; opacity: 0.75; }
+  td.num { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .setting { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(128, 128, 128, 0.25); font-size: 18px; }
+  .setting .name { flex: 1; }
+  .setting input[type=number] { font: inherit; width: 110px; }
+  .setting select { font: inherit; }
+  .setting input[type=checkbox] { width: 24px; height: 24px; }
+  .setting.list { flex-direction: column; align-items: stretch; }
+  .setting textarea { font: 15px ui-monospace, Consolas, monospace; width: 100%; box-sizing: border-box; }
+  .setting.list button { align-self: flex-start; }
+  .bad { color: #c62828; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<h1>TunnelFly</h1>
+<div class="small">Petey+ <span id="version"></span>. Only this PC can open this page.</div>
+
+<div id="doing">...</div>
+<div class="grid">
+  <div class="cell wide"><div class="label">Position</div><div class="value" id="pos">-</div></div>
+  <div class="cell"><div class="label">Speed</div><div class="value" id="speed">-</div></div>
+  <div class="cell"><div class="label">Propulsion</div><div class="value" id="prop">-</div></div>
+  <div class="cell"><div class="label">Health</div><div class="value" id="health">-</div></div>
+  <div class="cell"><div class="label">Food</div><div class="value" id="food">-</div></div>
+  <div class="cell"><div class="label">Totems</div><div class="value" id="totems">-</div></div>
+  <div class="cell"><div class="label">Rockets</div><div class="value" id="rockets">-</div></div>
+</div>
+<div id="last" class="small"></div>
+
+<div class="buttons">
+  <button id="start">Start</button>
+  <button id="stop">Stop</button>
+  <button id="rtp">/rtp now</button>
+</div>
+<div id="message"></div>
+
+<h2>Numbers</h2>
+<table>
+  <thead><tr><th></th><th id="runHead">This run</th><th>All time</th></tr></thead>
+  <tbody id="stats"></tbody>
+</table>
+
+<h2>Settings</h2>
+<div id="settings" class="small">Loading...</div>
+
+<script src="app.js"></script>
+</body>
+</html>
