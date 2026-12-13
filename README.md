@@ -1,5 +1,13 @@
 # SRC-mod-builder
 
+## SoupVisuals (Android / Pojav build)
+
+SoupVisuals 1.21.11 (3.2.0) patched to start on PojavLauncher and ZalithLauncher. The original mod only has a Windows Discord library, which crashed it on phones. Now, if that library cannot load, Discord Rich Presence is turned off and the rest works. On PC nothing changes.
+
+- `soupvisuals/SoupVisuals-1.21.11-3.2.0.jar` is the original jar, `soupvisuals/patcher/` is the patch, `.github/workflows/build-soupvisuals.yml` builds it and publishes a release with `SoupVisuals-1.21.11-3.2.0-android.N.jar`.
+- To make a new build, change the number in `soupvisuals/VERSION` (`android.1` to `android.2`) and push.
+- Use it on a Fabric 1.21.11 version with Fabric API, ideally with the MobileGlues renderer.
+
 ## Lite PvP modpack
 
 **Minecraft 1.21.11 (Fabric)**, version 2.0.0. 31 mods, no cheat or hacked-client mods. Everything in Lite below (except ModernFix, which has no version for it), plus:

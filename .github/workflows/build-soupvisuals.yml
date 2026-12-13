@@ -1,0 +1,76 @@
+name: Build SoupVisuals (Android / Pojav)
+on:
+  push:
+    paths: ['soupvisuals/**', '.github/workflows/build-soupvisuals.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Download ASM and JNA
+        working-directory: soupvisuals
+        run: |
+          mkdir -p libs
+          M=https://repo1.maven.org/maven2
+          curl -sSfL -o libs/asm.jar      $M/org/ow2/asm/asm/9.7/asm-9.7.jar
+          curl -sSfL -o libs/asm-tree.jar $M/org/ow2/asm/asm-tree/9.7/asm-tree-9.7.jar
+          curl -sSfL -o libs/jna.jar      $M/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar
+      - name: Patch jar
+        working-directory: soupvisuals
+        run: |
+          chmod +x build.sh
+          ASM_CP=libs/asm.jar:libs/asm-tree.jar ./build.sh
+      - name: Check the patched jar (Discord library cannot load here, same as on Android)
+        working-directory: soupvisuals
+        run: |
+          javac --release 21 -d build/tool patcher/Verify.java
+          SRC=$(ls SoupVisuals-*.jar | head -1)
+          echo "--- original jar (expected to fail)"
+          java -cp "$SRC:libs/jna.jar:build/tool" Verify || true
+          echo "--- patched jar (must pass)"
+          java -cp "$(cat build/jar-path.txt):libs/jna.jar:build/tool" Verify | tee verify.txt
+          grep -q '^OK' verify.txt
+          unzip -tq "$(cat build/jar-path.txt)"
+      - name: Read versions
+        id: v
+        working-directory: soupvisuals
+        run: |
+          echo "jar=soupvisuals/$(cat build/jar-path.txt)" >> "$GITHUB_OUTPUT"
+          echo "base=$(cat build/base-version.txt)" >> "$GITHUB_OUTPUT"
+          echo "suffix=$(cat build/suffix.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SoupVisuals-${{ steps.v.outputs.base }}-${{ steps.v.outputs.suffix }}
+          path: ${{ steps.v.outputs.jar }}
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BASE="${{ steps.v.outputs.base }}"
+          SUF="${{ steps.v.outputs.suffix }}"
+          cat > notes.md <<EOF
+          ## What's new
+          - **Android support (PojavLauncher / ZalithLauncher).** SoupVisuals used to crash while Minecraft was starting on phones, because its Discord Rich Presence needs a Windows-only library. That library is now optional: when it cannot load, Discord Rich Presence is switched off and everything else works.
+          - On PC nothing changes, Discord Rich Presence still works there.
+          - Version is now \`${BASE}+${SUF}\`, so you can see it is this build in the mod list.
+
+          ## How to use
+          1. Use a **Fabric 1.21.11** version in Pojav/Zalith, with Fabric API installed.
+          2. Put \`SoupVisuals-${BASE}-${SUF}.jar\` in that version's \`mods\` folder.
+          3. Pick the **MobileGlues** renderer if you can. The mod's effects use OpenGL 3.2 shaders, and plain GL4ES may not draw them.
+          4. Open the menu with the same key as on PC. Map that key to a button in the launcher's control layout, since a phone has no keyboard.
+
+          Not tested on a real phone yet, please report what happens.
+          EOF
+          gh release create "soupvisuals-v${BASE}-${SUF}-build${{ github.run_number }}" "${{ steps.v.outputs.jar }}" \
+            --title "SoupVisuals ${BASE} ${SUF} - Android / Pojav support" \
+            --notes-file notes.md
