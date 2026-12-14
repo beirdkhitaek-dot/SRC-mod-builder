@@ -4,10 +4,15 @@ import com.petey.core.module.ClientModule;
 import com.petey.core.module.ModuleCategory;
 import com.petey.core.module.ModuleRegistry;
 import com.petey.core.module.setting.ActionSetting;
+import com.petey.core.module.setting.BlockColorListSetting;
 import com.petey.core.module.setting.BooleanSetting;
+import com.petey.core.module.setting.ColorSetting;
+import com.petey.core.module.setting.KeySetting;
 import com.petey.core.module.setting.ModeSetting;
 import com.petey.core.module.setting.NumberSetting;
 import com.petey.core.module.setting.Setting;
+import com.petey.core.module.setting.StringListSetting;
+import com.petey.core.module.setting.StringSetting;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -40,6 +45,7 @@ public final class MobileMenuScreen extends Screen {
     private String category;          // null = category list
     private ClientModule module;      // null = module list
     private int offset;               // first visible row
+    private KeySetting capturingKey;  // non-null while waiting for the next key/mouse press to bind
 
     public MobileMenuScreen(Screen parent) {
         super(Text.literal("Petey Client"));
@@ -245,10 +251,41 @@ public final class MobileMenuScreen extends Screen {
                 n.set(Math.min(n.max(), n.get() + step));
                 rebuild();
             });
+        } else if (s instanceof StringSetting str) {
+            String preview = str.get().isEmpty() ? "(tap to set)" : str.get();
+            add(str.name() + ": " + preview, x, y, w, btn -> this.client.setScreen(
+                    new TextInputScreen(this, str.name(), str.get(), 1024, str.presets(), value -> {
+                        str.set(value);
+                        rebuild();
+                    })));
+        } else if (s instanceof ColorSetting c) {
+            add(c.name() + ": " + ColorSetting.hex(c.argb()), x, y, w, btn -> this.client.setScreen(
+                    new ColorPickerScreen(this, c.name(), c::argb, c::setArgb, true)));
+        } else if (s instanceof KeySetting k) {
+            boolean waiting = capturingKey == k;
+            String label = waiting ? k.name() + ": press a key..." : k.name() + ": " + keyName(k.value());
+            add(label, x, y, w, btn -> capturingKey = k);
+        } else if (s instanceof StringListSetting sl) {
+            add(sl.name() + ": " + sl.size() + " entr" + (sl.size() == 1 ? "y" : "ies"), x, y, w,
+                    btn -> this.client.setScreen(new StringListEditScreen(this, sl)));
+        } else if (s instanceof BlockColorListSetting bl) {
+            add(bl.name() + ": " + bl.selected().size() + " " + bl.noun(), x, y, w,
+                    btn -> this.client.setScreen(new BlockListScreen(this, bl)));
         } else {
-            // text boxes, colour pickers, lists: they need a keyboard or a mouse, so only show them
+            // anything genuinely new to a future client update: fail safe rather than hide it entirely
             ButtonWidget info = add(s.name() + " (change on PC)", x, y, w, btn -> { });
             info.active = false;
+        }
+    }
+
+    private static String keyName(int key) {
+        if (key < 0) {
+            return "unbound";
+        }
+        try {
+            return net.minecraft.client.util.InputUtil.fromKeyCode(key, -1).getLocalizedText().getString();
+        } catch (Throwable ignored) {
+            return "key " + key;
         }
     }
 
@@ -294,6 +331,20 @@ public final class MobileMenuScreen extends Screen {
         } else {
             close();
         }
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (capturingKey != null) {
+            // Escape cancels the capture instead of binding it, same as vanilla's own key-binding screen
+            if (keyCode != 256) {
+                capturingKey.setValue(keyCode);
+            }
+            capturingKey = null;
+            rebuild();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override

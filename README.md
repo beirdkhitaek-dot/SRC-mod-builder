@@ -18,7 +18,8 @@ Makes Petey Client and the Petey+ addon (Minecraft 1.21.11, Fabric) start and be
 **Known limits**
 - Not tested on a real phone yet.
 - The ImGui HUD (HUD panels, toasts, ESP labels drawn with ImGui) is off on phones; modules still run.
-- Text boxes, colour pickers and list settings cannot be edited in the touch menu, only shown. Change them on PC and the config is kept.
+- Text settings, colour settings and lists (presets, item/block lists, per-block ESP colours) can now be viewed *and* edited in the touch menu: text boxes use the phone's own keyboard, colours have a preset grid plus R/G/B/A +/- controls, and lists get an add/remove screen. Per-block ESP colours can be set individually too; which blocks/entities are highlighted and their tracer line are also full touch controls.
+- Key bindings can be set in the touch menu with a physical/Bluetooth keyboard or PojavLauncher's own key-mapped on-screen controls (tap the setting, then press the key); there's no touch-only way to "press" an arbitrary key, so a module whose only trigger is a keybind still needs one of those.
 - Windows-only extras (Spotify media reader, stream tools, Discord pipe) do nothing on Android. The TunnelFly dashboard may not open a browser.
 - The best-effort ImGui aarch64 natives job (`imgui-natives-linux-aarch64` artifact, only if it builds) is not bundled in the jars and is untested. Try it with `-Dimgui.library.path=<folder>`.
 - The Petey client is All Rights Reserved. Keep this repo private and do not publish the jars, decompiled sources or artifacts.
