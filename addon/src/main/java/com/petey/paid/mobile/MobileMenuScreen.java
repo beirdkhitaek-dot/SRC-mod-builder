@@ -13,6 +13,8 @@ import com.petey.core.module.setting.NumberSetting;
 import com.petey.core.module.setting.Setting;
 import com.petey.core.module.setting.StringListSetting;
 import com.petey.core.module.setting.StringSetting;
+import com.petey.core.event.ListenerHandle;
+import com.petey.core.event.impl.KeyInputEvent;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -45,7 +47,8 @@ public final class MobileMenuScreen extends Screen {
     private String category;          // null = category list
     private ClientModule module;      // null = module list
     private int offset;               // first visible row
-    private KeySetting capturingKey;  // non-null while waiting for the next key/mouse press to bind
+    private KeySetting capturingKey;  // non-null while waiting for the next key press to bind
+    private ListenerHandle<KeyInputEvent> keyListener;
 
     public MobileMenuScreen(Screen parent) {
         super(Text.literal("Petey Client"));
@@ -107,6 +110,24 @@ public final class MobileMenuScreen extends Screen {
 
     @Override
     protected void init() {
+        if (keyListener == null) {
+            // Key capture goes through the client's own key-input event bus rather than
+            // Screen.keyPressed, since that method's signature has changed between Minecraft
+            // versions; this event is a stable part of the client's own API and already used
+            // by its own screens for the same job.
+            keyListener = KeyInputEvent.TYPE.listen(this, event -> {
+                if (capturingKey == null || event.action != 1) {
+                    return;
+                }
+                KeySetting target = capturingKey;
+                capturingKey = null;
+                if (event.key != 256) { // Escape cancels instead of binding, like vanilla's own key-binding screen
+                    target.setValue(event.key);
+                }
+                event.setCancelled(true);
+                rebuild();
+            });
+        }
         rebuild();
     }
 
@@ -334,20 +355,6 @@ public final class MobileMenuScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (capturingKey != null) {
-            // Escape cancels the capture instead of binding it, same as vanilla's own key-binding screen
-            if (keyCode != 256) {
-                capturingKey.setValue(keyCode);
-            }
-            capturingKey = null;
-            rebuild();
-            return true;
-        }
-        return super.keyPressed(keyCode, scanCode, modifiers);
-    }
-
-    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         if (verticalAmount != 0) {
             scroll(verticalAmount > 0 ? -1 : 1);
@@ -361,6 +368,17 @@ public final class MobileMenuScreen extends Screen {
         if (this.client != null) {
             this.client.setScreen(parent);
         }
+    }
+
+    @Override
+    public void removed() {
+        // called whenever this screen stops being the active one, whichever way that happens;
+        // the right place to drop the key-capture listener so it never outlives the screen
+        if (keyListener != null) {
+            keyListener.remove();
+            keyListener = null;
+        }
+        super.removed();
     }
 
     @Override
