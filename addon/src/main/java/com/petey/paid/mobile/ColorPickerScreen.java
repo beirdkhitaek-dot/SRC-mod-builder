@@ -141,8 +141,8 @@ public final class ColorPickerScreen extends Screen {
         int previewSize = 16;
         int px = contentLeft() + contentWidth() - previewSize - 4;
         int py = 6;
+        context.fill(px - 1, py - 1, px + previewSize + 1, py + previewSize + 1, 0xFFFFFFFF);
         context.fill(px, py, px + previewSize, py + previewSize, getArgb.getAsInt() | 0xFF000000);
-        context.drawBorder(px, py, previewSize, previewSize, 0xFFFFFFFF);
         super.render(context, mouseX, mouseY, delta);
     }
 }

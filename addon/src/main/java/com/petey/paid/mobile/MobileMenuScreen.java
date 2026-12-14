@@ -300,14 +300,9 @@ public final class MobileMenuScreen extends Screen {
     }
 
     private static String keyName(int key) {
-        if (key < 0) {
-            return "unbound";
-        }
-        try {
-            return net.minecraft.client.util.InputUtil.fromKeyCode(key, -1).getLocalizedText().getString();
-        } catch (Throwable ignored) {
-            return "key " + key;
-        }
+        // Not using InputUtil's localized key name here: its exact API has moved between
+        // Minecraft versions, and a plain GLFW code is unambiguous and always compiles.
+        return key < 0 ? "unbound" : "key " + key;
     }
 
     private void buildFooter() {
