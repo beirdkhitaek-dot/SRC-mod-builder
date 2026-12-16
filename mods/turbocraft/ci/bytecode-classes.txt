@@ -1,0 +1,7 @@
+net.minecraft.client.renderer.chunk.SectionRenderDispatcher
+net.minecraft.client.renderer.LevelRenderer
+net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher
+net.minecraft.client.renderer.entity.EntityRenderDispatcher
+net.minecraft.client.renderer.entity.EntityRenderer
+net.minecraft.client.particle.ParticleEngine
+net.minecraft.client.particle.ParticleGroup
