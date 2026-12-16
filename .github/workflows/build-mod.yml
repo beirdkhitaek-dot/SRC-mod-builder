@@ -1,7 +1,7 @@
 name: Build Forge mods
 on:
   push:
-    paths: ['mods/**', '.github/workflows/build-mod.yml']
+    paths: ['mods/**', '!mods/turbocraft/**', '!mods/droptags/**', '!mods/laghelper/**', '.github/workflows/build-mod.yml']
   workflow_dispatch:
 
 permissions:
