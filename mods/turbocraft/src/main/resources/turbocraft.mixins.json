@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "dev.turbocraft.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"EntityRendererMixin",
+		"MinecraftMixin",
+		"ParticleEngineMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

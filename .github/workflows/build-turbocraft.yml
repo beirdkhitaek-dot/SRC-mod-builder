@@ -1,0 +1,75 @@
+name: Build TurboCraft (Fabric 1.21.11)
+on:
+  push:
+    paths: ['mods/turbocraft/**', '.github/workflows/build-turbocraft.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.0"
+      - name: Build jar
+        id: build
+        working-directory: mods/turbocraft
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          gradle build --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
+      - name: Probe real 1.21.11 mappings
+        working-directory: mods/turbocraft
+        continue-on-error: true
+        run: |
+          bash ci/probe.sh \
+            net.minecraft.client.Minecraft net.minecraft.client.Options net.minecraft.client.OptionInstance \
+            net.minecraft.client.DeltaTracker net.minecraft.client.KeyboardHandler \
+            net.minecraft.client.gui.Gui net.minecraft.client.gui.GuiGraphics net.minecraft.client.gui.Font \
+            net.minecraft.client.gui.screens.Screen \
+            net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.gui.components.Button \
+            net.minecraft.client.gui.components.AbstractButton \
+            net.minecraft.client.gui.components.events.GuiEventListener \
+            net.minecraft.client.gui.components.events.ContainerEventHandler \
+            net.minecraft.client.gui.components.events.AbstractContainerEventHandler \
+            net.minecraft.client.input.MouseButtonEvent net.minecraft.client.input.MouseButtonInfo \
+            net.minecraft.client.renderer.entity.EntityRenderer \
+            net.minecraft.client.renderer.entity.EntityRenderDispatcher \
+            net.minecraft.client.renderer.entity.LivingEntityRenderer \
+            net.minecraft.client.renderer.entity.state.EntityRenderState \
+            net.minecraft.client.renderer.entity.state.LivingEntityRenderState \
+            net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher \
+            net.minecraft.client.renderer.blockentity.BlockEntityRenderer \
+            net.minecraft.client.renderer.LevelRenderer \
+            net.minecraft.client.renderer.chunk.SectionRenderDispatcher \
+            'net.minecraft.client.renderer.chunk.SectionRenderDispatcher$RenderSection' \
+            net.minecraft.client.particle.ParticleEngine net.minecraft.client.particle.Particle \
+            net.minecraft.client.multiplayer.ClientLevel net.minecraft.client.player.LocalPlayer \
+            net.minecraft.world.entity.LivingEntity net.minecraft.world.level.Level \
+            net.minecraft.world.level.block.entity.BlockEntity \
+            net.minecraft.resources.Identifier \
+            net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry \
+            net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement \
+            net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements \
+            net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback \
+            net.fabricmc.fabric.api.event.player.AttackEntityCallback
+      - name: Publish logs to ci-logs-turbocraft branch
+        if: always()
+        run: |
+          mkdir -p /tmp/logs && tail -n 1500 /tmp/build.log > /tmp/logs/build.log || true
+          cp /tmp/probe.txt /tmp/logs/probe.txt || true
+          cd /tmp/logs && git init -q && git checkout -q -b ci-logs-turbocraft && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "logs run ${{ github.run_number }}"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git push -q -f origin ci-logs-turbocraft
+      - name: Fail if the build failed
+        if: steps.build.outcome == 'failure'
+        run: exit 1

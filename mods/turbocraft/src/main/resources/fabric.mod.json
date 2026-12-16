@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "turbocraft",
+	"version": "${version}",
+	"name": "TurboCraft",
+	"description": "Lightweight FPS booster: entity culling, particle budget, adaptive render distance, one-click performance presets and a full in-game config screen.",
+	"authors": ["TurboCraft contributors"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.turbocraft.TurboCraft"],
+		"modmenu": ["dev.turbocraft.gui.ModMenuIntegration"]
+	},
+	"mixins": ["turbocraft.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.18.0",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}
