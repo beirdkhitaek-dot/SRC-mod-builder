@@ -1,7 +1,5 @@
 package dev.turbocraft.core;
 
-import dev.turbocraft.config.TurboConfig;
-
 /** Caps how many new particles the client accepts per tick. */
 public final class ParticleBudget {
 	private static int usedThisTick = 0;
@@ -16,11 +14,10 @@ public final class ParticleBudget {
 
 	/** @return true if the particle may be added. */
 	public static boolean tryConsume() {
-		TurboConfig cfg = TurboConfig.get();
-		if (!cfg.enabled || !cfg.particleLimiter) {
+		if (!TurboRuntime.particleLimitOn) {
 			return true;
 		}
-		if (++usedThisTick > cfg.maxParticlesPerTick) {
+		if (++usedThisTick > TurboRuntime.particleCap) {
 			blockedTotal++;
 			return false;
 		}

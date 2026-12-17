@@ -36,3 +36,6 @@ net.minecraft.network.chat.Component
 net.minecraft.client.renderer.entity.state.HumanoidRenderState
 net.minecraft.client.renderer.entity.state.ArmedEntityRenderState
 net.minecraft.client.gui.screens.Overlay
+net.minecraft.client.renderer.entity.state.LivingEntityRenderState
+net.minecraft.client.renderer.entity.state.EntityRenderState
+net.minecraft.world.entity.WalkAnimationState

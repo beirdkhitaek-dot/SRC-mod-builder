@@ -1,12 +1,18 @@
 {
-	"required": true,
+	"required": false,
 	"minVersion": "0.8",
 	"package": "dev.turbocraft.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"BlockEntityCullMixin",
+		"EntityLodMixin",
+		"EntityProfilerMixin",
 		"EntityRendererMixin",
 		"MinecraftMixin",
-		"ParticleEngineMixin"
+		"ParticleEngineMixin",
+		"ParticleGroupProfilerMixin",
+		"SectionRebuildMixin",
+		"SectionUploadMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

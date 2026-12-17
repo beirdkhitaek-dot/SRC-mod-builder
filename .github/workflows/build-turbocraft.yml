@@ -43,3 +43,15 @@ jobs:
       - name: Fail if the build failed
         if: steps.build.outcome == 'failure'
         run: exit 1
+      - name: Publish GitHub release
+        if: contains(github.event.head_commit.message, '[release]')
+        working-directory: mods/turbocraft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(grep '^version=' gradle.properties | cut -d= -f2)
+          JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -n1)
+          cp "$JAR" "turbocraft-$VER.jar"
+          gh release create "turbocraft-v$VER-build${{ github.run_number }}" "turbocraft-$VER.jar" \
+            --title "TurboCraft $VER - Frame-time tuner and profiler (Fabric 1.21.11)" \
+            --notes-file RELEASE_NOTES.md --target "${{ github.sha }}"

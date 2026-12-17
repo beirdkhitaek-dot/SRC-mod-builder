@@ -4,10 +4,13 @@ import dev.turbocraft.api.TurboCraftApi;
 import dev.turbocraft.api.TurboCraftPlugin;
 import dev.turbocraft.command.TurboCommands;
 import dev.turbocraft.config.TurboConfig;
-import dev.turbocraft.core.AdaptiveRenderDistance;
 import dev.turbocraft.core.EntityCuller;
+import dev.turbocraft.core.FrameTimeTuner;
 import dev.turbocraft.core.ModCompat;
+import dev.turbocraft.core.TurboRuntime;
+import dev.turbocraft.gui.ProfilerOverlay;
 import dev.turbocraft.gui.TurboConfigScreen;
+import dev.turbocraft.vanilla.CombatHooks;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -28,33 +31,41 @@ public class TurboCraft implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		TurboConfig.load();
+		ModCompat.init();
 		EntityCuller.refresh();
 		loadPlugins();
 		ModCompat.logSummary();
+		CombatHooks.register();
+		ProfilerOverlay.register();
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (openConfigRequested) {
 				openConfigRequested = false;
 				client.setScreen(new TurboConfigScreen(client.screen));
 			}
-			AdaptiveRenderDistance.tick(client);
+			try {
+				TurboRuntime.tick();
+			} catch (Throwable t) {
+				LOGGER.error("TurboCraft tick failed", t);
+			}
 		});
 
-		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> AdaptiveRenderDistance.onJoin(client));
+		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> TurboRuntime.onJoin());
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-			AdaptiveRenderDistance.onLeave(client);
+			TurboRuntime.onLeave();
 			if (TurboConfig.get().enabled && TurboConfig.get().gcOnDisconnect) {
 				Thread gc = new Thread(System::gc, "TurboCraft-GC");
 				gc.setDaemon(true);
 				gc.start();
 			}
 		});
-		ClientLifecycleEvents.CLIENT_STOPPING.register(AdaptiveRenderDistance::restore);
+		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> FrameTimeTuner.restore());
 
 		ClientCommandRegistrationCallback.EVENT.register(
 			(dispatcher, registryAccess) -> TurboCommands.register(dispatcher));
 
-		LOGGER.info("TurboCraft loaded.");
+		LOGGER.info("TurboCraft {} loaded.", FabricLoader.getInstance().getModContainer(MOD_ID)
+			.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?"));
 	}
 
 	private static void loadPlugins() {
