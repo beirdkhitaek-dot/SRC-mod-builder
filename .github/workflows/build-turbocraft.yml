@@ -53,5 +53,5 @@ jobs:
           JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -n1)
           cp "$JAR" "turbocraft-$VER.jar"
           gh release create "turbocraft-v$VER-build${{ github.run_number }}" "turbocraft-$VER.jar" \
-            --title "TurboCraft $VER - Frame-time tuner and profiler (Fabric 1.21.11)" \
+            --title "TurboCraft $VER - Logo update (Fabric 1.21.11)" \
             --notes-file RELEASE_NOTES.md --target "${{ github.sha }}"

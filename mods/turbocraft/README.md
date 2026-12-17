@@ -4,6 +4,9 @@ FPS booster aimed at weak devices (written for Unisoc T606 / Mali-G57 via Zalith
 Build: Java 21 target, Loom 1.19.7, Fabric API 0.141.7+1.21.11, Mojang mappings. Mod Menu 16.0.0 is optional.
 
 ## Changelog
+### 2.0.1
+- Added the TurboCraft logo (gear + bolt) as the mod icon in Mod Menu.
+
 ### 2.0.0
 - **Frame-time tuner** replaces the FPS-based adaptive render distance. One shared level (0-8) lowers render distance, particle cap and entity distance together. It degrades quickly when the smoothed frame time (60% mean + 40% 90th percentile) is over the target by 12%, recovers only after 3 calm windows, blocks recovery for 3 windows after a drop and doubles that wait (up to 8x) if it flip-flops. Ignored: first 5 s after joining/changing dimension, open screens, pauses.
 - **Profiler overlay** (`/turbocraft profiler`): FPS, frame-time graph, heap, tuner level, per-frame culled counts, top entity types (CPU ms/frame) and particle types (estimated ms/tick; the group time is shared out by particle count, so it is an estimate).

@@ -1,0 +1,14 @@
+Design a joke "AI slop / vibecoded" edition of the TurboCraft Minecraft mod logo.
+
+Base: rounded-square app icon, dark navy tile (#161A24), yellow (#FFC93C) lightning bolt
+inside a gear ring (or hexagon, or speed-gauge arc).
+
+Joke layer (keep it affectionate, not hateful):
+- A bottom ribbon in warm clay orange (#D97757) with the word "VIBECODED"
+- A small four-point sparkle in the top-right corner (the generic "AI sparkle")
+- Optional tiny captions for a Modrinth banner: "Made by AI. Trust me bro.",
+  "0 lines read before shipping", "Works on my phone"
+- Do NOT copy any company's real logo; use only generic shapes.
+
+Output: SVG source plus PNGs at 128x128 (mod icon) and 512x512, plus a 1200x300 banner.
+Keep text readable at 512px; the 128px mod icon should be the clean version without the ribbon.

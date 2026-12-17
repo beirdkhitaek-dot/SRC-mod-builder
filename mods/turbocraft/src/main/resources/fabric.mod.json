@@ -6,6 +6,7 @@
 	"description": "FPS booster for weak devices: frame-time tuner, profiler overlay, entity / block entity culling, entity LOD, chunk rebuild throttling, per-dimension profiles, heap monitor, touch-friendly config and a plugin API.",
 	"authors": ["TurboCraft contributors"],
 	"license": "MIT",
+	"icon": "assets/turbocraft/icon.png",
 	"environment": "client",
 	"entrypoints": {
 		"client": ["dev.turbocraft.TurboCraft"],
