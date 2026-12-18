@@ -2,7 +2,7 @@ name: Build LIFE CITY (Forge 1.20.1)
 on:
   push:
     branches: ['lifecity-**']
-    paths: ['mods/lifecity/**', '.github/workflows/build-lifecity.yml']
+    paths: ['lifecity/**', '.github/workflows/build-lifecity.yml']
   workflow_dispatch:
 
 permissions:
@@ -21,11 +21,11 @@ jobs:
         with:
           gradle-version: "8.1.1"
       - name: Build and run unit tests
-        working-directory: mods/lifecity
+        working-directory: lifecity
         run: gradle build --no-daemon --stacktrace
       - name: Test summary
         if: always()
-        working-directory: mods/lifecity
+        working-directory: lifecity
         run: |
           python3 - <<'PY'
           import glob, xml.etree.ElementTree as ET
@@ -37,7 +37,7 @@ jobs:
           PY
       - name: Verify jar
         id: jar
-        working-directory: mods/lifecity
+        working-directory: lifecity
         run: |
           VERSION=$(sed -n 's/^mod_version=//p' gradle.properties)
           JAR="build/libs/LIFE-CITY-$VERSION.jar"
@@ -45,11 +45,11 @@ jobs:
           [ -f "$JAR" ] || { echo "::error::missing $JAR"; exit 1; }
           unzip -l "$JAR" | grep -q 'META-INF/mods.toml' || { echo "::error::no mods.toml in jar"; exit 1; }
           unzip -l "$JAR" | grep -q 'com/lifecity/LifeCity.class' || { echo "::error::no main class in jar"; exit 1; }
-          mkdir -p /tmp/jarx && cd /tmp/jarx && unzip -q -o "$GITHUB_WORKSPACE/mods/lifecity/$JAR"
+          mkdir -p /tmp/jarx && cd /tmp/jarx && unzip -q -o "$GITHUB_WORKSPACE/lifecity/$JAR"
           if grep -rlE 'm_[0-9]{4,}_' com/lifecity >/dev/null 2>&1; then echo "::notice title=Jar::reobfuscated (SRG names present)"; else echo "::error::jar is NOT reobfuscated"; exit 1; fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "path=mods/lifecity/$JAR" >> "$GITHUB_OUTPUT"
-          echo "classes=$(unzip -l "$GITHUB_WORKSPACE/mods/lifecity/$JAR" | grep -c '\.class')" >> "$GITHUB_OUTPUT"
+          echo "path=lifecity/$JAR" >> "$GITHUB_OUTPUT"
+          echo "classes=$(unzip -l "$GITHUB_WORKSPACE/lifecity/$JAR" | grep -c '\.class')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: LIFE-CITY-${{ steps.jar.outputs.version }}
@@ -58,7 +58,7 @@ jobs:
         if: always()
         with:
           name: test-reports
-          path: mods/lifecity/build/reports/tests/test
+          path: lifecity/build/reports/tests/test
           if-no-files-found: ignore
       - name: Publish GitHub release
         if: contains(github.event.head_commit.message, '[release]') || github.event_name == 'workflow_dispatch'
@@ -67,7 +67,7 @@ jobs:
         run: |
           V="${{ steps.jar.outputs.version }}"
           TAG="lifecity-v$V-build${{ github.run_number }}"
-          NOTES=mods/lifecity/RELEASE_NOTES.md
+          NOTES=lifecity/RELEASE_NOTES.md
           gh release create "$TAG" "${{ steps.jar.outputs.path }}" \
             --target "${{ github.sha }}" \
             --title "LIFE CITY $V - $(sed -n 's/^title: //p' $NOTES | head -1) (Forge 1.20.1)" \
