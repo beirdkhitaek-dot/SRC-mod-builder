@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+issueTrackerURL="https://github.com/beirdkhitaek-dot/SRC-mod-builder/issues"
+
+[[mods]]
+modId="lifecity"
+version="${file.jarVersion}"
+displayName="LIFE CITY"
+authors="LifeCityTeam"
+description='''A persistent, server-authoritative life simulation: citizens with real identities, jobs with shift tasks, banking and loans, a dynamic economy, businesses, crime and justice, and a smartphone to run it all.'''
+
+[[dependencies.lifecity]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.lifecity]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
