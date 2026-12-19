@@ -1,0 +1,33 @@
+name: Probe MC 1.21.11 sound API (temporary)
+on:
+  push:
+    paths: ['.github/workflows/probe-mc-api.yml']
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.0"
+      - name: Build once so Loom downloads and maps Minecraft
+        working-directory: mods/chuklrecorder
+        run: gradle build --no-daemon -q || true
+      - name: NDK check
+        run: |
+          echo "NDK=$ANDROID_NDK_LATEST_HOME"; ls "$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin" | grep -E "aarch64-linux-android2[0-9]-clang$" | head -5
+          ls "$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/media" | grep -E "NdkMedia(Codec|Muxer|Format)" 
+          grep -c AMediaCodec_signalEndOfInputStream "$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/media/NdkMediaCodec.h"
+      - name: Dump sound API
+        run: |
+          JAR=$(find / -type f \( -name "minecraft-merged*.jar" \) -not -name "*sources*" 2>/dev/null | head -1)
+          for c in com.mojang.blaze3d.audio.Channel com.mojang.blaze3d.audio.SoundBuffer com.mojang.blaze3d.audio.Listener com.mojang.blaze3d.audio.Library com.mojang.blaze3d.audio.OpenAlUtil net.minecraft.client.sounds.AudioStream net.minecraft.client.sounds.SoundEngine net.minecraft.client.sounds.ChannelAccess 'net.minecraft.client.sounds.ChannelAccess$ChannelHandle' net.minecraft.client.resources.sounds.SoundInstance net.minecraft.client.Camera; do
+            echo "=================== $c"; javap -p -cp "$JAR" "$c" 2>&1 | head -90
+          done
+          echo "=================== Channel bytecode (calls)"; javap -p -c -cp "$JAR" com.mojang.blaze3d.audio.Channel 2>&1 | grep -E "^  (public|private|protected|static)|invokestatic.*(AL10|AL11|EXTLinearDistance)|invoke.*(read|SoundBuffer|AudioStream)" | head -150
+          echo "=================== SoundBuffer bytecode"; javap -p -c -cp "$JAR" com.mojang.blaze3d.audio.SoundBuffer 2>&1 | grep -E "^  (public|private|protected|static)|putfield|getfield|invokestatic" | head -60
