@@ -33,6 +33,8 @@ public final class RecorderConfig {
     public boolean stopWhenLeavingWorld = false;
     public boolean convertToMp4 = true; // only does something if ffmpeg is installed on the device
     public boolean showMessages = true;
+    public boolean smoothGameplay = true;  // lower the recording rate automatically instead of lagging the game
+    public boolean swapRedBlue = false;    // only for the case where red and blue look swapped
 
     public int nextFps() {
         for (int i = 0; i < FPS_CHOICES.length; i++) if (FPS_CHOICES[i] == fps) return FPS_CHOICES[(i + 1) % FPS_CHOICES.length];

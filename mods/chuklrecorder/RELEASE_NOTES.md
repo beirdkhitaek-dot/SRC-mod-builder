@@ -1,15 +1,12 @@
-## What's new
-- First release: in-game screen recorder for Minecraft 1.21.11 (Fabric).
-- Records the whole game picture (world, HUD, menus) smoothly, without lag spikes.
-- Works on Android (Zalith). No extra app and no ffmpeg needed.
-- Videos are saved in the `recordings` folder inside your instance folder.
-- Settings screen in Mod Menu, in the pause menu, or with F10.
+## What's new in 1.0.1
+- Much smoother game while recording: the screen is now copied straight from the GPU instead of pixel by pixel, and all the heavy work happens on a separate thread.
+- New **Smooth game first** option (ON by default): if recording would slow the game down, the recorder lowers its own frame rate instead of making the game lag.
+- Colors fixed: red and blue were swapped (blue sky looked orange). If your video still looks wrong, turn on **Swap red/blue** in the settings.
 
 ## How to use
 1. Put the jar in your `mods` folder (needs Fabric API; Mod Menu is optional).
-2. In game, press **Esc** and tap **Record** (top-left). Tap **Stop recording** when you are done.
-   Or use the chat command `/rec`, or press **F9** if you have a keyboard.
-3. Find your video in `<instance folder>/recordings/` (an `.avi` file that plays in VLC, MX Player and most players).
+2. In game press **Esc**, then tap **Record** (top-left). Tap **Stop recording** when done. Or use the chat command `/rec` (F9 with a keyboard).
+3. Your video is in `<instance folder>/recordings/` (an `.avi` file that plays in VLC and MX Player).
 4. Settings: **Esc -> Recorder settings** (or Mod Menu -> Chukl Recorder).
-   - Lag? Set **Video size: Half** or lower the **Smoothness** (fps).
-   - Want sharper video? Set **Video size: Full** and **Video quality: Best**.
+   - Still lagging? Set **Video size: Half** or lower **Smoothness** (fps).
+   - Want it sharper? **Video size: Full** and **Video quality: Best** (bigger files).

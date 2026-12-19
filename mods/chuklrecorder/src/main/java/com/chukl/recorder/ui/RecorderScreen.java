@@ -58,6 +58,15 @@ public class RecorderScreen extends Screen {
         }).bounds(rx, y, cw, ch).build());
         y += gap;
 
+        addRenderableWidget(Button.builder(Component.literal("Smooth game first: " + onOff(cfg.smoothGameplay)), b -> {
+            cfg.smoothGameplay = !cfg.smoothGameplay; b.setMessage(Component.literal("Smooth game first: " + onOff(cfg.smoothGameplay))); cfg.save();
+        }).bounds(lx, y, cw, ch).build());
+
+        addRenderableWidget(Button.builder(Component.literal("Swap red/blue: " + onOff(cfg.swapRedBlue)), b -> {
+            cfg.swapRedBlue = !cfg.swapRedBlue; b.setMessage(Component.literal("Swap red/blue: " + onOff(cfg.swapRedBlue))); cfg.save();
+        }).bounds(rx, y, cw, ch).build());
+        y += gap;
+
         addRenderableWidget(Button.builder(Component.literal("Chat messages: " + onOff(cfg.showMessages)), b -> {
             cfg.showMessages = !cfg.showMessages; b.setMessage(Component.literal("Chat messages: " + onOff(cfg.showMessages))); cfg.save();
         }).bounds(lx, y, cw, ch).build());
@@ -76,7 +85,7 @@ public class RecorderScreen extends Screen {
         int cx = this.width / 2;
         int y = this.height - 54;
         g.drawCenteredString(this.font, "Videos are saved in: " + Recorder.recordingsDir().getName() + "/ (inside your instance folder)", cx, y, 0xFFFFFFFF);
-        g.drawCenteredString(this.font, "Lag? Choose Half size or a lower smoothness. Quality high? Choose Full + Best.", cx, y + 11, 0xFFAAAAAA);
+        g.drawCenteredString(this.font, "Game lags? Keep Smooth game first ON or pick Half size. Wrong colors? Turn Swap red/blue ON.", cx, y + 11, 0xFFAAAAAA);
         g.drawCenteredString(this.font, "Chat command: /rec    Keys: F9 start/stop, F10 settings", cx, y + 22, 0xFFAAAAAA);
     }
 
