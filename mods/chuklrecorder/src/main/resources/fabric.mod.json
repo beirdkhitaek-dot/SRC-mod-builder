@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "chuklrecorder",
+  "version": "${version}",
+  "name": "Chukl Recorder",
+  "description": "In-game screen recorder. Saves smooth videos to the recordings folder of your instance. Works on Android (Zalith) with no extra apps.",
+  "authors": ["Chukl"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.chukl.recorder.RecorderClient"],
+    "modmenu": ["com.chukl.recorder.ModMenuIntegration"]
+  },
+  "mixins": ["chuklrecorder.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": { "modmenu": "*" }
+}

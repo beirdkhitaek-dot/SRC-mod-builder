@@ -1,0 +1,44 @@
+name: Build ChuklRecorder (Fabric 1.21.11)
+on:
+  push:
+    paths: ['mods/chuklrecorder/**', '.github/workflows/build-chuklrecorder.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.0"
+      - name: Build jar
+        working-directory: mods/chuklrecorder
+        run: gradle build --no-daemon --stacktrace
+      - name: Read version
+        id: v
+        working-directory: mods/chuklrecorder
+        run: |
+          echo "version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+          echo "name=$(grep '^update_name=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+          ls build/libs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChuklRecorder-${{ steps.v.outputs.version }}.jar
+          path: mods/chuklrecorder/build/libs/ChuklRecorder-${{ steps.v.outputs.version }}.jar
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          TAG="chuklrecorder-v${V}-build${{ github.run_number }}"
+          gh release create "$TAG" "mods/chuklrecorder/build/libs/ChuklRecorder-${V}.jar" \
+            --title "Chukl Recorder v${V} - ${{ steps.v.outputs.name }} (Fabric 1.21.11)" \
+            --notes-file mods/chuklrecorder/RELEASE_NOTES.md
