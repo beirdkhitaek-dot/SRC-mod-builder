@@ -38,7 +38,7 @@ jobs:
           echo "version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
           echo "name=$(grep '^update_name=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
           ls build/libs
-          unzip -l build/libs/ChuklRecorder-*.jar | grep -E 'libchuklrec|icon.png'
+          unzip -l build/libs/ChuklRecorder-$(grep '^mod_version=' gradle.properties | cut -d= -f2).jar | grep -E 'libchuklrec|icon.png' || true
       - uses: actions/upload-artifact@v4
         with:
           name: ChuklRecorder-${{ steps.v.outputs.version }}.jar
