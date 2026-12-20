@@ -35,6 +35,9 @@ public final class RecorderConfig {
     public boolean showMessages = true;
     public boolean smoothGameplay = true;  // lower the recording rate automatically instead of lagging the game
     public boolean swapRedBlue = false;    // only for the case where red and blue look swapped
+    public boolean recordSound = true;     // record the game's sound
+    public boolean useMp4 = true;          // MP4 (hardware, works in social apps); off = AVI
+    public boolean copyToMovies = true;    // Android: also copy finished MP4 to Movies/ChuklRecorder so gallery/social apps see it
 
     public int nextFps() {
         for (int i = 0; i < FPS_CHOICES.length; i++) if (FPS_CHOICES[i] == fps) return FPS_CHOICES[(i + 1) % FPS_CHOICES.length];

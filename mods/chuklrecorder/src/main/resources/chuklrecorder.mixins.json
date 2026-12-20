@@ -3,6 +3,13 @@
   "minVersion": "0.8",
   "package": "com.chukl.recorder.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["GameRendererMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "GameRendererMixin",
+    "ChannelMixin",
+    "SoundBufferMixin",
+    "SoundEngineMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

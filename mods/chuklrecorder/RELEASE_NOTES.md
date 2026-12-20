@@ -1,12 +1,17 @@
-## What's new in 1.0.1
-- Much smoother game while recording: the screen is now copied straight from the GPU instead of pixel by pixel, and all the heavy work happens on a separate thread.
-- New **Smooth game first** option (ON by default): if recording would slow the game down, the recorder lowers its own frame rate instead of making the game lag.
-- Colors fixed: red and blue were swapped (blue sky looked orange). If your video still looks wrong, turn on **Swap red/blue** in the settings.
+<p align="center"><img src="https://raw.githubusercontent.com/beirdkhitaek-dot/SRC-mod-builder/add-chukl-recorder/mods/chuklrecorder/logo.png" width="128"></p>
+
+## What's new in 1.0.2 - Sound and MP4 for social apps
+- **Game sound is recorded** (toggle: "Record game sound").
+- **MP4 (H.264 + AAC)** that works in social apps and video editors. On Android it uses the phone's hardware encoder, so much less lag.
+- If the phone encoder is not available it falls back to AVI + WAV, and tells you in chat.
+- Finished MP4 files are also copied to `Movies/ChuklRecorder` so your gallery and apps can see them.
+- "Smooth game first" throttles capture when the game is slow.
+- End-of-recording message shows the game FPS and capture cost.
+- New logo.
 
 ## How to use
-1. Put the jar in your `mods` folder (needs Fabric API; Mod Menu is optional).
-2. In game press **Esc**, then tap **Record** (top-left). Tap **Stop recording** when done. Or use the chat command `/rec` (F9 with a keyboard).
-3. Your video is in `<instance folder>/recordings/` (an `.avi` file that plays in VLC and MX Player).
-4. Settings: **Esc -> Recorder settings** (or Mod Menu -> Chukl Recorder).
-   - Still lagging? Set **Video size: Half** or lower **Smoothness** (fps).
-   - Want it sharper? **Video size: Full** and **Video quality: Best** (bigger files).
+- **F9** start/stop, **F10** settings, or the pause-menu buttons, or `/rec start|stop|settings`.
+- Videos are saved in your instance's `recordings` folder.
+- Settings are also in Mod Menu.
+
+Note: video FPS can't be higher than the game's own FPS. Untested on every phone; please report what the chat message says after recording.

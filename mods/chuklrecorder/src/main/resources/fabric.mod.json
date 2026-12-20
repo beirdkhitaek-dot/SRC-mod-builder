@@ -6,6 +6,7 @@
   "description": "In-game screen recorder. Saves smooth videos to the recordings folder of your instance. Works on Android (Zalith) with no extra apps.",
   "authors": ["Chukl"],
   "license": "All-Rights-Reserved",
+  "icon": "assets/chuklrecorder/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": ["com.chukl.recorder.RecorderClient"],

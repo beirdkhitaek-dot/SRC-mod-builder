@@ -3,3 +3,5 @@ build/
 run/
 .idea/
 *.iml
+native/*.so
+src/main/resources/natives/

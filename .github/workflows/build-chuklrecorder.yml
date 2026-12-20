@@ -19,6 +19,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.8.0"
+      - name: Compile native MP4 encoder (Android arm64)
+        run: |
+          set -e
+          mkdir -p mods/chuklrecorder/src/main/resources/natives/arm64-v8a
+          CC="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
+          "$CC" -shared -fPIC -O3 -Wall -Wl,-z,max-page-size=16384 \
+            -o mods/chuklrecorder/src/main/resources/natives/arm64-v8a/libchuklrec.so \
+            mods/chuklrecorder/native/chuklrec.c -lmediandk -landroid -llog
+          ls -l mods/chuklrecorder/src/main/resources/natives/arm64-v8a
       - name: Build jar
         working-directory: mods/chuklrecorder
         run: gradle build --no-daemon --stacktrace
@@ -29,6 +38,7 @@ jobs:
           echo "version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
           echo "name=$(grep '^update_name=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
           ls build/libs
+          unzip -l build/libs/ChuklRecorder-*.jar | grep -E 'libchuklrec|icon.png'
       - uses: actions/upload-artifact@v4
         with:
           name: ChuklRecorder-${{ steps.v.outputs.version }}.jar
