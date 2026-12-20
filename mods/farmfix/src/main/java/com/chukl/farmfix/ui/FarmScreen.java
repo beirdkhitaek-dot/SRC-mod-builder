@@ -46,7 +46,9 @@ public class FarmScreen extends Screen {
         add(rx, y, () -> "Hide far chests/signs: " + onOff(cfg.hideFarBlockEntities), () -> cfg.hideFarBlockEntities = !cfg.hideFarBlockEntities);
         y += gap;
         add(lx, y, () -> "Hide far mobs too: " + onOff(cfg.hideFarMobs), () -> cfg.hideFarMobs = !cfg.hideFarMobs);
-        add(rx, y, () -> "Show status text: " + onOff(cfg.showStatus), () -> cfg.showStatus = !cfg.showStatus);
+        add(rx, y, () -> "Limit far sounds: " + onOff(cfg.limitSounds), () -> cfg.limitSounds = !cfg.limitSounds);
+        y += gap;
+        add(lx, y, () -> "Show status text: " + onOff(cfg.showStatus), () -> cfg.showStatus = !cfg.showStatus);
         y += gap + 6;
         addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(this.width / 2 - 85, y, 170, 20).build());
     }

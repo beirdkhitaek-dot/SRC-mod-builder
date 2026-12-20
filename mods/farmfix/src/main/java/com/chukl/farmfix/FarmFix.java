@@ -4,12 +4,8 @@ import com.chukl.farmfix.config.FarmConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.ExperienceOrb;
-import net.minecraft.world.entity.item.FallingBlockEntity;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
 
 /** Shared state and the rules for what gets hidden. Everything here must be cheap: it runs per entity per frame. */
 public final class FarmFix {
@@ -17,18 +13,19 @@ public final class FarmFix {
     public static volatile boolean active;
     public static volatile int entityCount;
     /** Counters for the on-screen status (reset every frame / second). */
-    public static int hiddenThisFrame, hiddenLastFrame, spamBudgetLeft, particlesDropped, ticksSkipped, blockEntitiesHidden;
+    public static int hiddenThisFrame, hiddenLastFrame, spamBudgetLeft, particlesDropped, ticksSkipped, blockEntitiesHidden, beBudgetLeft, soundsThisTick, soundsDropped;
     private static int tickCounter;
 
     public static void startFrame() {
         hiddenLastFrame = hiddenThisFrame;
         hiddenThisFrame = 0;
         spamBudgetLeft = FarmConfig.get().strength.entityBudget;
+        beBudgetLeft = FarmConfig.get().strength.blockEntityBudget;
     }
 
     public static boolean isSpam(Entity e) {
-        return e instanceof ItemEntity || e instanceof PrimedTnt || e instanceof FallingBlockEntity
-            || e instanceof ExperienceOrb || e instanceof Projectile;
+        // everything that is not a living thing: items, TNT, falling blocks, XP, arrows, minecarts, boats, item frames...
+        return !(e instanceof LivingEntity);
     }
 
     /** True if this entity should not be drawn this frame. camX/Y/Z is the camera position. */
@@ -55,7 +52,9 @@ public final class FarmFix {
 
     /** Client-side physics for far items/TNT/orbs is wasted work: skip it. */
     public static boolean skipTick(Entity e) {
-        if (!active || !FarmConfig.get().skipFarTicks || !isSpam(e) || e.isPassenger()) return false;
+        FarmConfig c = FarmConfig.get();
+        if (!active || !c.skipFarTicks || e instanceof Player || e.isPassenger()) return false;
+        if (!isSpam(e) && !c.hideFarMobs) return false;
         Minecraft mc = Minecraft.getInstance();
         Entity cam = mc.getCameraEntity();
         if (cam == null) return false;
@@ -71,7 +70,26 @@ public final class FarmFix {
         if (cam == null) return false;
         double r = FarmConfig.get().strength.blockEntityRange;
         double dx = x - cam.getX(), dy = y - cam.getY(), dz = z - cam.getZ();
-        if (dx * dx + dy * dy + dz * dz > r * r) { blockEntitiesHidden++; return true; }
+        double d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 > r * r) { blockEntitiesHidden++; return true; }
+        if (d2 > 64.0) {                        // moving pistons, spawners, chests... limit how many are drawn per frame
+            if (beBudgetLeft <= 0) { blockEntitiesHidden++; return true; }
+            beBudgetLeft--;
+        }
+        return false;
+    }
+
+    /** World sounds (pistons, hoppers, droppers, explosions). Far ones are dropped and busy ticks are rate limited. */
+    public static boolean dropSound(double x, double y, double z) {
+        FarmConfig c = FarmConfig.get();
+        if (!active || !c.limitSounds) return false;
+        Entity cam = Minecraft.getInstance().getCameraEntity();
+        if (cam == null) return false;
+        double dx = x - cam.getX(), dy = y - cam.getY(), dz = z - cam.getZ();
+        double d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < 100.0) return false;           // closer than 10 blocks is always heard
+        double r = c.strength.entityRange * 1.5;
+        if (d2 > r * r || ++soundsThisTick > c.strength.soundsPerTick) { soundsDropped++; return true; }
         return false;
     }
 
@@ -80,6 +98,7 @@ public final class FarmFix {
         FarmConfig c = FarmConfig.get();
         ClientLevel level = mc.level;
         if (level == null || !c.enabled) { active = false; return; }
+        soundsThisTick = 0;
         if (++tickCounter % 10 != 0) return;
         int n = level.getEntityCount();
         entityCount = n;

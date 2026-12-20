@@ -11,14 +11,15 @@ import java.nio.file.Path;
 /** Saved to config/farmfix.json. Few options, plain names, safe defaults. */
 public final class FarmConfig {
     public enum Strength {
-        LIGHT("Light", 64, 40, 150, 100),
-        NORMAL("Normal (recommended)", 40, 24, 80, 50),
-        STRONG("Strong", 28, 16, 40, 25),
-        EXTREME("Extreme (max FPS)", 16, 10, 20, 12);
+        LIGHT("Light", 64, 40, 150, 100, 200, 16),
+        NORMAL("Normal (recommended)", 40, 24, 80, 50, 100, 8),
+        STRONG("Strong", 28, 16, 40, 25, 50, 4),
+        EXTREME("Extreme (max FPS)", 16, 10, 20, 12, 25, 2);
         public final String label;
-        public final int entityRange, blockEntityRange, entityBudget, particleKeepPercent;
-        Strength(String l, int er, int ber, int budget, int keep) {
+        public final int entityRange, blockEntityRange, entityBudget, particleKeepPercent, blockEntityBudget, soundsPerTick;
+        Strength(String l, int er, int ber, int budget, int keep, int beBudget, int sounds) {
             label = l; entityRange = er; blockEntityRange = ber; entityBudget = budget; particleKeepPercent = keep;
+            blockEntityBudget = beBudget; soundsPerTick = sounds;
         }
         public Strength next() { return values()[(ordinal() + 1) % values().length]; }
     }
@@ -30,6 +31,7 @@ public final class FarmConfig {
     public Strength strength = Strength.NORMAL;
     public boolean skipFarTicks = true;     // do not run client physics for hidden items / TNT / orbs
     public boolean thinParticles = true;
+    public boolean limitSounds = true;      // redstone farms play thousands of piston/hopper/dropper sounds
     public boolean hideFarBlockEntities = true;
     public boolean hideFarMobs = false;     // also hide far mobs (mob farms)
     public boolean showStatus = true;       // small text on screen while farm mode is on
