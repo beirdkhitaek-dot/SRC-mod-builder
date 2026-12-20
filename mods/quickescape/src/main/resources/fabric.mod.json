@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "quickescape",
+  "version": "${version}",
+  "name": "Quick Escape",
+  "description": "As soon as you join a server it sends /rtp east (and retries) until you have moved away, so you can escape a spot that freezes your game. Lowers view distance while escaping.",
+  "authors": ["Chukl"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/quickescape/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.chukl.quickescape.EscapeClient"],
+    "modmenu": ["com.chukl.quickescape.ModMenuIntegration"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": { "modmenu": "*" }
+}
