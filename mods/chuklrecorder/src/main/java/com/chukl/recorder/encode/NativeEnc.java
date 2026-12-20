@@ -16,6 +16,7 @@ public final class NativeEnc {
     public static native String error();
     public static native long start(String path, int w, int h, int fps, int videoBitrate, int sampleRate, int channels, long startUs);
     public static native boolean video(long handle, int[] raw, int srcW, int srcH, boolean swapRedBlue);
+    public static native boolean videoBlend(long handle, int[] rawA, int[] rawB, int srcW, int srcH, boolean swapRedBlue, int mix256);
     public static native boolean audio(long handle, byte[] pcm, int len, long ptsUs);
     public static native void stop(long handle);
     public static native void tuneThread();

@@ -29,6 +29,7 @@ public final class RecorderConfig {
     public Quality quality = Quality.GOOD;
     public Size size = Size.LARGE;
     public int fps = 24;
+    public int outputFps = 60;             // video result fps (0 = same as recording); frames in between are blended
     public boolean showRecordingDot = true;
     public boolean stopWhenLeavingWorld = false;
     public boolean convertToMp4 = true; // only does something if ffmpeg is installed on the device
@@ -38,6 +39,13 @@ public final class RecorderConfig {
     public boolean recordSound = true;     // record the game's sound
     public boolean useMp4 = true;          // MP4 (hardware, works in social apps); off = AVI
     public boolean copyToMovies = true;    // Android: also copy finished MP4 to Movies/ChuklRecorder so gallery/social apps see it
+
+    public static final int[] OUTPUT_CHOICES = {0, 60, 90, 120};
+
+    public int nextOutputFps() {
+        for (int i = 0; i < OUTPUT_CHOICES.length; i++) if (OUTPUT_CHOICES[i] == outputFps) return OUTPUT_CHOICES[(i + 1) % OUTPUT_CHOICES.length];
+        return 60;
+    }
 
     public int nextFps() {
         for (int i = 0; i < FPS_CHOICES.length; i++) if (FPS_CHOICES[i] == fps) return FPS_CHOICES[(i + 1) % FPS_CHOICES.length];
@@ -60,6 +68,7 @@ public final class RecorderConfig {
             if (instance.quality == null) instance.quality = Quality.GOOD;
             if (instance.size == null) instance.size = Size.LARGE;
             if (instance.fps < 5 || instance.fps > 120) instance.fps = 24;
+            if (instance.outputFps != 0 && (instance.outputFps < 30 || instance.outputFps > 240)) instance.outputFps = 60;
         }
         return instance;
     }

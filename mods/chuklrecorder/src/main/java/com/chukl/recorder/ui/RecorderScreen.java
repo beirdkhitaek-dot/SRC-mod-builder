@@ -55,8 +55,10 @@ public class RecorderScreen extends Screen {
         add(lx, y, () -> "Stop when leaving world: " + onOff(cfg.stopWhenLeavingWorld), () -> cfg.stopWhenLeavingWorld = !cfg.stopWhenLeavingWorld);
         add(rx, y, () -> "Swap red/blue: " + onOff(cfg.swapRedBlue), () -> cfg.swapRedBlue = !cfg.swapRedBlue);
         y += gap;
-        add(lx, y, () -> "Chat messages: " + onOff(cfg.showMessages), () -> cfg.showMessages = !cfg.showMessages);
-        addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(rx, y, 170, 20).build());
+        add(lx, y, () -> "Video result: " + (cfg.outputFps == 0 ? "same as recording" : cfg.outputFps + " fps (smooth)"), () -> cfg.outputFps = cfg.nextOutputFps());
+        add(rx, y, () -> "Chat messages: " + onOff(cfg.showMessages), () -> cfg.showMessages = !cfg.showMessages);
+        y += gap;
+        addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(this.width / 2 - 85, y, 170, 20).build());
     }
 
     private Component recLabel() {

@@ -49,7 +49,9 @@ public final class Recorder {
     private static ArrayBlockingQueue<RawFrame> queue, pool;
     private static Thread vWorker, aWorker;
     private static volatile Sink sink;
-    private static int outW, outH, outFps, jpegQ, bitrate;
+    private static int outW, outH, outFps, capFps, jpegQ, bitrate;
+    private static boolean wantOut, interp;
+    private static long latencyNs;
     private static boolean smooth, swapColors, soundOn, useMp4, mp4After, toMovies;
     private static GpuBuffer readback;
 
@@ -68,14 +70,18 @@ public final class Recorder {
         int fw = tex.getWidth(0), fh = tex.getHeight(0);
         outW = Math.max(16, ((int) (fw * cfg.size.scale)) & ~1);
         outH = Math.max(16, ((int) (fh * cfg.size.scale)) & ~1);
-        outFps = cfg.fps;
+        capFps = cfg.fps;
+        wantOut = cfg.outputFps > cfg.fps;
+        outFps = wantOut ? cfg.outputFps : cfg.fps;
+        interp = false;
+        latencyNs = 2_000_000_000L / capFps + 30_000_000L;
         smooth = cfg.smoothGameplay; swapColors = cfg.swapRedBlue; soundOn = cfg.recordSound;
         useMp4 = cfg.useMp4; mp4After = cfg.convertToMp4; toMovies = cfg.copyToMovies; jpegQ = cfg.quality.jpeg;
         double bpp = switch (cfg.quality) { case LOW -> 0.08; case GOOD -> 0.14; case HIGH -> 0.22; default -> 0.35; };
-        bitrate = (int) Math.max(4_000_000, Math.min(40_000_000, outW * (double) outH * outFps * bpp));
+        bitrate = (int) Math.max(4_000_000, Math.min(40_000_000, outW * (double) outH * Math.min(outFps, capFps * 1.5) * bpp));
         queue = new ArrayBlockingQueue<>(2);
-        pool = new ArrayBlockingQueue<>(3);
-        for (int i = 0; i < 3; i++) { RawFrame f = new RawFrame(); f.raw = new int[fw * fh]; pool.add(f); }
+        pool = new ArrayBlockingQueue<>(5);
+        for (int i = 0; i < 5; i++) { RawFrame f = new RawFrame(); f.raw = new int[fw * fh]; pool.add(f); }
         dropped = 0; rendered = 0; captured = 0; capturePending = false; costEmaNs = 2_000_000L; sinkReady = false;
         startNanos = System.nanoTime(); nextCaptureNanos = startNanos;
         recording = true;
@@ -138,7 +144,7 @@ public final class Recorder {
             pool.offer(fr);
             capturePending = false;
         }
-        long step = 1_000_000_000L / outFps;
+        long step = 1_000_000_000L / capFps;
         long interval = smooth ? Math.max(step, costEmaNs * 4) : step;   // overhead stays below about 25%
         nextCaptureNanos = Math.max(nextCaptureNanos + interval, now + interval / 2);
     }
@@ -159,7 +165,7 @@ public final class Recorder {
             }
             if (reason != null) say("Phone MP4 encoder not available (" + reason + "). Saving as AVI instead.");
         }
-        return new AviSink(dir, stamp, outW, outH, outFps, jpegQ, swapColors, mp4After, startNanos, RATE, soundOn ? 2 : 0);
+        return new AviSink(dir, stamp, outW, outH, capFps, jpegQ, swapColors, mp4After, startNanos, RATE, soundOn ? 2 : 0);
     }
 
     private static void videoMain() {
@@ -174,9 +180,12 @@ public final class Recorder {
                 return;
             }
             readyNanos = System.nanoTime();
-            say("Recording started: " + sink.describe() + ", up to " + outFps + " fps");
+            interp = wantOut && sink.canBlend();
+            if (wantOut && !interp) say("Smooth " + outFps + " fps result needs the phone MP4 encoder, so this video stays at " + capFps + " fps.");
+            say("Recording started: " + sink.describe() + (interp ? ", recording " + capFps + " fps, video result " + outFps + " fps" : ", up to " + capFps + " fps"));
             if (soundOn) { audioRun = true; aWorker = new Thread(Recorder::audioMain, "ChuklRecorder-Audio"); aWorker.start(); }
             sinkReady = true;
+            if (interp) smoothLoop(); else
             while (recording || !queue.isEmpty()) {
                 RawFrame fr = queue.poll(100, TimeUnit.MILLISECONDS);
                 if (fr == null) continue;
@@ -191,12 +200,48 @@ public final class Recorder {
         }
     }
 
+    /**
+     * Makes the video result run at the higher fps while the game is recorded at the normal fps.
+     * Every output tick shows the game as it was a short moment ago (latencyNs), mixed from the two recorded
+     * frames around that moment. Sound is delayed by the same amount so picture and sound stay together.
+     */
+    private static void smoothLoop() throws Exception {
+        final long tick = 1_000_000_000L / outFps;
+        RawFrame a = null, b = null;
+        long next = System.nanoTime();
+        while (recording || !queue.isEmpty()) {
+            long now = System.nanoTime();
+            long wait = next - now;
+            RawFrame fr = queue.poll(Math.max(0L, Math.min(wait, 20_000_000L)), TimeUnit.NANOSECONDS);
+            if (fr != null) {
+                if (a != null) pool.offer(a);
+                a = b; b = fr;
+                continue;
+            }
+            now = System.nanoTime();
+            if (now < next) continue;
+            if (b != null) {
+                long g = next - latencyNs;
+                try {
+                    if (a == null || g >= b.nanos) sink.video(b);
+                    else if (g <= a.nanos) sink.video(a);
+                    else sink.videoBlend(a, b, (float) ((double) (g - a.nanos) / (double) (b.nanos - a.nanos)));
+                } catch (Throwable t) { say("Recording error: " + t.getMessage()); recording = false; }
+            }
+            next += tick;
+            now = System.nanoTime();
+            if (next < now - 3 * tick) next = now;     // encoder fell behind: skip ahead instead of rushing
+        }
+        if (a != null) pool.offer(a);
+        if (b != null) pool.offer(b);
+    }
+
     private static void audioMain() {
         NativeEnc.tune();
         AudioMixer mixer = new AudioMixer(RATE);
         byte[] buf = new byte[4096 * 4];
         long aStart = System.nanoTime(), produced = 0;
-        long offsetUs = (aStart - startNanos) / 1000L;
+        long offsetUs = (aStart - startNanos) / 1000L + (interp ? latencyNs / 1000L : 0L);
         while (audioRun) {
             long due = (System.nanoTime() - aStart) * RATE / 1_000_000_000L - produced;
             if (due >= 441) {                          // at least 10 ms
@@ -227,8 +272,8 @@ public final class Recorder {
                 String c = copyToMovies(new File(recordingsDir(), lastFile));
                 if (c != null) extra = " Also copied to " + c + " (gallery and social apps can see it).";
             }
-            say(String.format("Saved: recordings/%s. Game ran at about %.0f FPS, video has %.0f recorded fps (capture cost %.0f ms).%s",
-                lastFile, rendered / secs, captured / secs, costEmaNs / 1e6, extra));
+            say(String.format("Saved: recordings/%s. Game ran at about %.0f FPS, recorded at %.0f fps%s (capture cost %.0f ms).%s",
+                lastFile, rendered / secs, captured / secs, interp ? ", video result " + outFps + " fps" : "", costEmaNs / 1e6, extra));
         }
         sink = null;
         vWorker = null;

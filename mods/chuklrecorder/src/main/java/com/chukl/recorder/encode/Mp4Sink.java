@@ -23,6 +23,16 @@ public final class Mp4Sink implements Sink {
         if (!NativeEnc.video(handle, f.raw, f.w, f.h, swap)) throw new IOException(NativeEnc.error());
     }
 
+    @Override public boolean canBlend() { return true; }
+
+    @Override public void videoBlend(RawFrame a, RawFrame bb, float t) throws Exception {
+        int q = Math.max(0, Math.min(256, Math.round(t * 256f)));
+        if (q == 0) { video(a); return; }
+        if (q == 256) { video(bb); return; }
+        if (a.w != bb.w || a.h != bb.h) { video(t < 0.5f ? a : bb); return; }
+        if (!NativeEnc.videoBlend(handle, a.raw, bb.raw, a.w, a.h, swap, q)) throw new IOException(NativeEnc.error());
+    }
+
     @Override public void audio(byte[] pcm, int len, long ptsUs) { NativeEnc.audio(handle, pcm, len, ptsUs); }
     @Override public void close() { NativeEnc.stop(handle); }
     @Override public String fileName() { return file.getName(); }

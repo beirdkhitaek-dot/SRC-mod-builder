@@ -225,6 +225,61 @@ static void convert(const uint32_t *src, int sw, int sh, uint32_t *dst, int dstS
     }
 }
 
+static inline uint32_t mix8(uint32_t a, uint32_t b, uint32_t t) {   // t = 0..256, per-channel a*(256-t)+b*t >> 8
+    uint32_t rb = (((a & 0x00FF00FFu) * (256u - t) + (b & 0x00FF00FFu) * t) >> 8) & 0x00FF00FFu;
+    uint32_t ag = ((((a >> 8) & 0x00FF00FFu) * (256u - t) + ((b >> 8) & 0x00FF00FFu) * t)) & 0xFF00FF00u;
+    return rb | ag;
+}
+
+static inline uint32_t sample2(const uint32_t *r0, const uint32_t *r1, int sx0, int sx1) {
+    return avg2(avg2(r0[sx0], r0[sx1]), avg2(r1[sx0], r1[sx1]));
+}
+
+// Same as convert(), but the picture is a mix of two captured frames (a, b) for in-between video frames.
+static void convert_mix(const uint32_t *a, const uint32_t *b, int sw, int sh, uint32_t *dst, int dstStride,
+                        int dw, int dh, int swap, uint32_t t) {
+    const int64_t xstep = ((int64_t)sw << 16) / dw;
+    for (int y = 0; y < dh; y++) {
+        uint32_t *d = dst + (size_t)y * (size_t)dstStride;
+        int sy0 = (int)((int64_t)y * sh / dh);
+        int sy1 = sy0 + 1 < sh ? sy0 + 1 : sh - 1;
+        size_t o0 = (size_t)(sh - 1 - sy0) * (size_t)sw, o1 = (size_t)(sh - 1 - sy1) * (size_t)sw;
+        for (int x = 0; x < dw; x++) {
+            int sx0 = (int)(((int64_t)x * xstep) >> 16);
+            int sx1 = sx0 + 1 < sw ? sx0 + 1 : sw - 1;
+            uint32_t pa, pb;
+            if (sw == dw && sh == dh) { pa = a[o0 + sx0]; pb = b[o0 + sx0]; }
+            else { pa = sample2(a + o0, a + o1, sx0, sx1); pb = sample2(b + o0, b + o1, sx0, sx1); }
+            uint32_t p = mix8(pa, pb, t);
+            d[x] = (swap ? swaprb(p) : p) | 0xFF000000u;
+        }
+    }
+}
+
+JNIEXPORT jboolean JNICALL Java_com_chukl_recorder_encode_NativeEnc_videoBlend(
+        JNIEnv *env, jclass cls, jlong h, jintArray rawA, jintArray rawB, jint sw, jint sh, jboolean swap, jint mix) {
+    (void)cls;
+    Rec *r = (Rec *)(intptr_t)h;
+    if (!r || r->failed) return JNI_FALSE;
+    pthread_mutex_lock(&r->mu);
+    ANativeWindow_Buffer b;
+    if (ANativeWindow_lock(r->win, &b, NULL) != 0) { seterr("surface lock failed"); r->failed = 1; pthread_mutex_unlock(&r->mu); return JNI_FALSE; }
+    jint *pa = (jint *)(*env)->GetPrimitiveArrayCritical(env, rawA, NULL);
+    jint *pb = pa ? (jint *)(*env)->GetPrimitiveArrayCritical(env, rawB, NULL) : NULL;
+    if (pa && pb) {
+        int dw = b.width < r->w ? b.width : r->w, dh = b.height < r->h ? b.height : r->h;
+        convert_mix((const uint32_t *)pa, (const uint32_t *)pb, sw, sh, (uint32_t *)b.bits, b.stride, dw, dh, swap ? 1 : 0,
+                    (uint32_t)(mix < 0 ? 0 : mix > 256 ? 256 : mix));
+    }
+    if (pb) (*env)->ReleasePrimitiveArrayCritical(env, rawB, pb, JNI_ABORT);
+    if (pa) (*env)->ReleasePrimitiveArrayCritical(env, rawA, pa, JNI_ABORT);
+    ANativeWindow_unlockAndPost(r->win);
+    drain(r, r->venc, 1, 0);
+    jboolean ok = r->failed ? JNI_FALSE : JNI_TRUE;
+    pthread_mutex_unlock(&r->mu);
+    return ok;
+}
+
 JNIEXPORT jboolean JNICALL Java_com_chukl_recorder_encode_NativeEnc_video(
         JNIEnv *env, jclass cls, jlong h, jintArray raw, jint sw, jint sh, jboolean swap) {
     (void)cls;
