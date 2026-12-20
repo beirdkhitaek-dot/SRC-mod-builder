@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "farmfix",
+  "version": "${version}",
+  "name": "Farm Fix",
+  "description": "Fixes FPS drops near farms (TNT dupers, cobblestone farms, item farms, mob farms). Hides, skips and thins out what you cannot see anyway.",
+  "authors": ["Chukl"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/farmfix/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.chukl.farmfix.FarmFixClient"],
+    "modmenu": ["com.chukl.farmfix.ModMenuIntegration"]
+  },
+  "mixins": ["farmfix.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": { "modmenu": "*" }
+}
