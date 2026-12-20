@@ -1,0 +1,30 @@
+name: Probe MC 1.21.11 render API (temporary)
+on:
+  push:
+    paths: ['.github/workflows/probe-mc-api.yml']
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.0"
+      - name: Build once so Loom downloads and maps Minecraft
+        working-directory: mods/chuklrecorder
+        run: gradle build --no-daemon -q || true
+      - name: Dump render/entity API
+        run: |
+          JAR=$(find / -type f -name "minecraft-merged*.jar" -not -name "*sources*" 2>/dev/null | head -1)
+          echo "JAR=$JAR"
+          for c in net.minecraft.client.renderer.entity.EntityRenderDispatcher net.minecraft.client.renderer.entity.EntityRenderer net.minecraft.client.renderer.LevelRenderer net.minecraft.client.particle.ParticleEngine net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher net.minecraft.client.multiplayer.ClientLevel net.minecraft.client.renderer.culling.Frustum net.minecraft.client.renderer.entity.ItemEntityRenderer net.minecraft.client.renderer.entity.TntRenderer net.minecraft.client.renderer.entity.state.EntityRenderState; do
+            echo "=================== $c"; javap -p -cp "$JAR" "$c" 2>&1 | head -110
+          done
+          echo "=================== LevelRenderer calls"; javap -p -c -cp "$JAR" net.minecraft.client.renderer.LevelRenderer 2>&1 | grep -E "^  (public|private|protected|static)|EntityRenderDispatcher|BlockEntityRenderDispatcher" | head -120
+          echo "=================== ParticleEngine"; javap -p -c -cp "$JAR" net.minecraft.client.particle.ParticleEngine 2>&1 | grep -E "^  (public|private|protected|static)" | head -60
+          echo "=================== ClientLevel tick"; javap -p -c -cp "$JAR" net.minecraft.client.multiplayer.ClientLevel 2>&1 | grep -E "^  (public|private|protected|static).*(tick|Entity)" | head -40
