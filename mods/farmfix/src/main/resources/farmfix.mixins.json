@@ -8,7 +8,8 @@
     "EntityRenderDispatcherMixin",
     "BlockEntityRenderDispatcherMixin",
     "ParticleEngineMixin",
-    "ClientLevelMixin"
+    "ClientLevelMixin",
+    "LevelRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 0

@@ -30,7 +30,7 @@ public class FarmScreen extends Screen {
 
     @Override
     protected void init() {
-        int gap = 24;
+        int gap = Math.max(21, Math.min(24, (this.height - 110) / 7));
         int lx = this.width / 2 - 174, rx = this.width / 2 + 4;
         int y = 36;
         add(lx, y, () -> "Farm Fix: " + onOff(cfg.enabled), () -> cfg.enabled = !cfg.enabled);
@@ -48,9 +48,11 @@ public class FarmScreen extends Screen {
         add(lx, y, () -> "Hide far mobs too: " + onOff(cfg.hideFarMobs), () -> cfg.hideFarMobs = !cfg.hideFarMobs);
         add(rx, y, () -> "Limit far sounds: " + onOff(cfg.limitSounds), () -> cfg.limitSounds = !cfg.limitSounds);
         y += gap;
+        add(lx, y, () -> "Slow far chunk updates: " + onOff(cfg.slowFarChunks), () -> cfg.slowFarChunks = !cfg.slowFarChunks);
+        add(rx, y, () -> "Auto lower view distance: " + onOff(cfg.autoRenderDistance), () -> cfg.autoRenderDistance = !cfg.autoRenderDistance);
+        y += gap;
         add(lx, y, () -> "Show status text: " + onOff(cfg.showStatus), () -> cfg.showStatus = !cfg.showStatus);
-        y += gap + 6;
-        addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(this.width / 2 - 85, y, 170, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(rx, y, 170, 20).build());
     }
 
     @Override
@@ -60,7 +62,7 @@ public class FarmScreen extends Screen {
         g.drawCenteredString(this.font, "Farm Fix", cx, 14, 0xFFFFFFFF);
         int y = this.height - 46;
         g.drawCenteredString(this.font, "Right now: " + (FarmFix.active ? "ON" : "off") + " - " + FarmFix.entityCount + " entities, "
-            + FarmFix.hiddenLastFrame + " hidden this frame", cx, y, 0xFFFFFFFF);
+            + FarmFix.hiddenLastFrame + " hidden, " + FarmFix.sectionsDelayed + " chunk updates delayed, FPS " + FarmFix.fpsNow, cx, y, 0xFFFFFFFF);
         g.drawCenteredString(this.font, "Still lagging? Set Strength to Strong or Extreme and turn on Hide far mobs.", cx, y + 11, 0xFFAAAAAA);
         g.drawCenteredString(this.font, "Keys: F8 farm mode on/off, F7 settings    Command: /farmfix", cx, y + 22, 0xFFAAAAAA);
     }

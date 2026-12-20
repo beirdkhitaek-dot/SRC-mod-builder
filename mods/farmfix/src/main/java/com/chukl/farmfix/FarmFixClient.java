@@ -64,7 +64,7 @@ public class FarmFixClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register((g, delta) -> {
             if (!FarmFix.active || !cfg.showStatus) return;
             Minecraft mc = Minecraft.getInstance();
-            String t = "Farm Fix ON  (" + FarmFix.entityCount + " entities, " + FarmFix.hiddenLastFrame + " hidden)";
+            String t = "Farm Fix ON  (" + FarmFix.entityCount + " entities, " + FarmFix.hiddenLastFrame + " hidden, FPS " + FarmFix.fpsNow + (FarmFix.loweredFrom > 0 ? ", view distance lowered" : "") + ")";
             g.fill(4, 16, 12, 24, 0xFF30C060);
             g.drawString(mc.font, t, 16, 16, 0xFFFFFFFF, true);
         });
