@@ -20,7 +20,11 @@ jobs:
         run: gradle build --no-daemon -q || true
       - name: Dump render/entity API
         run: |
-          JAR=$(find / -type f -name "minecraft-merged*.jar" -not -name "*sources*" 2>/dev/null | head -1)
+          find /home/runner/.gradle -name "*.jar" -path "*oom*" 2>/dev/null | head -40
+          JAR=""
+          for j in $(find /home/runner/.gradle /home/runner/work -name "*.jar" -not -name "*sources*" 2>/dev/null); do
+            if unzip -l "$j" 2>/dev/null | grep -q "net/minecraft/client/renderer/LevelRenderer.class"; then JAR="$j"; break; fi
+          done
           echo "JAR=$JAR"
           for c in net.minecraft.client.renderer.entity.EntityRenderDispatcher net.minecraft.client.renderer.entity.EntityRenderer net.minecraft.client.renderer.LevelRenderer net.minecraft.client.particle.ParticleEngine net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher net.minecraft.client.multiplayer.ClientLevel net.minecraft.client.renderer.culling.Frustum net.minecraft.client.renderer.entity.ItemEntityRenderer net.minecraft.client.renderer.entity.TntRenderer net.minecraft.client.renderer.entity.state.EntityRenderState; do
             echo "=================== $c"; javap -p -cp "$JAR" "$c" 2>&1 | head -110
