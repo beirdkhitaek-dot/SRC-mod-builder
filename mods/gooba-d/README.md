@@ -1,0 +1,27 @@
+# Gooba D – Meteor Client Addon (1.21.11)
+
+Fabric addon for **Minecraft 1.21.11** + Meteor Client.
+
+## Modules (category: Gooba D)
+
+| Module | Description |
+|--------|-------------|
+| **Gooba Sus Chunk Finder** | Growth / player-activity evidence (amethyst, kelp, vines, bamboo, bee nests, sideways deepslate) |
+| **Gooba Sus Chunk V2** | Suspicious chunks + simulation-distance area overlay |
+| **Gooba Chunk Finder** | Base-like chunks (chests, shulkers, hoppers, workstations, etc.) |
+
+## Requirements
+
+- Minecraft **1.21.11**
+- Fabric Loader **≥ 0.18**
+- Meteor Client for **1.21.11**
+- Java **21**
+
+## Build
+
+```bash
+./gradlew build
+```
+
+Output: `build/libs/gooba-d-1.0.0.jar`  
+Put in `.minecraft/mods/` with Meteor Client.

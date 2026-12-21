@@ -1,0 +1,38 @@
+name: Build gooba-d (Meteor addon, 1.21.11)
+on:
+  push:
+    paths: ['mods/gooba-d/**', '.github/workflows/build-gooba-d.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.0"
+      - name: Build jar
+        working-directory: mods/gooba-d
+        run: gradle build --no-daemon --stacktrace
+      - name: Name jar with version
+        run: cp mods/gooba-d/build/libs/gooba-d-1.0.0.jar gooba-d-v1.0.0.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gooba-d-v1.0.0
+          path: gooba-d-v1.0.0.jar
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "gooba-d-v1.0.0-build${{ github.run_number }}" gooba-d-v1.0.0.jar \
+            --target "${{ github.sha }}" \
+            --title "Gooba D v1.0.0 - Meteor addon (1.21.11)" \
+            --notes "Gooba D 1.0.0 for Meteor Client on Minecraft 1.21.11. Modules: Gooba Sus Chunk Finder, Sus Chunk V2, Chunk Finder. Put the jar in your mods folder next to Meteor Client."

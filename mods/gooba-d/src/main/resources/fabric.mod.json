@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "gooba-d",
+  "version": "${version}",
+  "name": "Gooba D",
+  "description": "Gooba Sus Chunk Finder, Sus Chunk V2 and Chunk Finder for Meteor Client (1.21.11)",
+  "authors": ["Gooba"],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/gooba-d/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "meteor": [
+      "dev.gooba.addon.GoobaDAddon"
+    ]
+  },
+  "depends": {
+    "java": ">=21",
+    "minecraft": ["~1.21.11"],
+    "fabricloader": ">=0.18.0",
+    "meteor-client": "*"
+  }
+}
