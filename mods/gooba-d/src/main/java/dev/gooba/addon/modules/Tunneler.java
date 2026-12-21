@@ -175,6 +175,7 @@ public class Tunneler extends Module {
         completedLegs.clear();
         usedBearings.clear();
         chunkScores.clear();
+        lastBaseScan.clear();
         findChunks.clear();
         legsRun = 0;
         totalPlannedBlocks = 0;
@@ -403,25 +404,20 @@ public class Tunneler extends Module {
     // -------------------------------------------------------------------------
     // Base detection while routes run
     // -------------------------------------------------------------------------
+    private final Map<Long, Long> lastBaseScan = new HashMap<>();
+
     private void scanForBases() {
         if (mc.world == null || mc.player == null) return;
-        ChunkPos center = mc.player.getChunkPos();
-        int r = detectRadiusChunks.get();
-        for (int dx = -r; dx <= r; dx++) {
-            for (int dz = -r; dz <= r; dz++) {
-                ChunkPos cp = new ChunkPos(center.x + dx, center.z + dz);
-                WorldChunk chunk = mc.world.getChunk(cp.x, cp.z);
-                if (chunk == null || chunk.isEmpty()) continue;
-                int score = scoreChunk(cp, chunk);
-                long key = cp.toLong();
-                if (score >= minBaseScore.get()) {
-                    chunkScores.put(key, score);
-                    if (findChunks.add(key) && chatLog.get()) {
-                        info("Base-like chunk @ %d %d (score %d)".formatted(cp.getStartX() + 8, cp.getStartZ() + 8, score));
-                    }
+        dev.gooba.addon.util.ScanBudget.run("tunneler", lastBaseScan, detectRadiusChunks.get(), 2000, (cp, chunk) -> {
+            int score = scoreChunk(cp, chunk);
+            long key = cp.toLong();
+            if (score >= minBaseScore.get()) {
+                chunkScores.put(key, score);
+                if (findChunks.add(key) && chatLog.get()) {
+                    info("Base-like chunk @ %d %d (score %d)".formatted(cp.getStartX() + 8, cp.getStartZ() + 8, score));
                 }
             }
-        }
+        });
     }
 
     private int scoreChunk(ChunkPos cp, WorldChunk chunk) {

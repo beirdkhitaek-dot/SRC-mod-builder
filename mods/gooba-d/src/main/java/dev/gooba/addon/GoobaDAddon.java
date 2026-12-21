@@ -5,6 +5,8 @@ import dev.gooba.addon.modules.GoobaSusChunkFinder;
 import dev.gooba.addon.modules.GoobaSusChunkV2;
 import dev.gooba.addon.modules.Tunneler;
 import dev.gooba.addon.modules.GoobaFreeLook;
+import dev.gooba.addon.modules.GoobaFreecam;
+import dev.gooba.addon.modules.GoobaStutterDebug;
 import meteordevelopment.meteorclient.addons.MeteorAddon;
 import meteordevelopment.meteorclient.systems.modules.Category;
 import meteordevelopment.meteorclient.systems.modules.Modules;
@@ -24,6 +26,8 @@ public class GoobaDAddon extends MeteorAddon {
         Modules.get().add(new GoobaChunkFinder());
         Modules.get().add(new Tunneler());
         Modules.get().add(new GoobaFreeLook());
+        Modules.get().add(new GoobaFreecam());
+        Modules.get().add(new GoobaStutterDebug());
     }
 
     @Override

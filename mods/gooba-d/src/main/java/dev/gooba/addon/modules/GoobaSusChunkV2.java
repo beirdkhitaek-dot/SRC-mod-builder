@@ -1,6 +1,7 @@
 package dev.gooba.addon.modules;
 
 import dev.gooba.addon.GoobaDAddon;
+import dev.gooba.addon.util.ScanBudget;
 import meteordevelopment.meteorclient.events.render.Render3DEvent;
 import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.renderer.ShapeMode;
@@ -133,31 +134,28 @@ public class GoobaSusChunkV2 extends Module {
     public void onDeactivate() {
         marked.clear();
         alerted.clear();
+        lastScan.clear();
     }
+
+    private final java.util.Map<Long, Long> lastScan = new java.util.HashMap<>();
 
     @EventHandler
     private void onTick(TickEvent.Post event) {
         if (mc.world == null || mc.player == null) return;
         ticks++;
-        if (ticks % 40 != 0) return;
+        if (ticks % 2 != 0) return;
 
-        ChunkPos center = mc.player.getChunkPos();
-        for (int dx = -3; dx <= 3; dx++) {
-            for (int dz = -3; dz <= 3; dz++) {
-                ChunkPos cp = new ChunkPos(center.x + dx, center.z + dz);
-                WorldChunk chunk = mc.world.getChunk(cp.x, cp.z);
-                if (chunk == null || chunk.isEmpty()) continue;
-                int score = scoreChunk(cp, chunk);
-                int need = 12 + (5 - sensitivity.get()) * 4;
-                if (score >= need) {
-                    long key = cp.toLong();
-                    marked.put(key, new Detected(cp, score));
-                    if (chatAlert.get() && alerted.add(key)) {
-                        info("Sus V2 chunk @ %d %d (score %d)".formatted(cp.x * 16 + 8, cp.z * 16 + 8, score));
-                    }
+        int need = 12 + (5 - sensitivity.get()) * 4;
+        ScanBudget.run("sus-chunk-v2", lastScan, 3, 4000, (cp, chunk) -> {
+            int score = scoreChunk(cp, chunk);
+            if (score >= need) {
+                long key = cp.toLong();
+                marked.put(key, new Detected(cp, score));
+                if (chatAlert.get() && alerted.add(key)) {
+                    info("Sus V2 chunk @ %d %d (score %d)".formatted(cp.x * 16 + 8, cp.z * 16 + 8, score));
                 }
             }
-        }
+        });
     }
 
     private int scoreChunk(ChunkPos cp, WorldChunk chunk) {

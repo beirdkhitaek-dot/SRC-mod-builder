@@ -10,7 +10,9 @@ Fabric addon for **Minecraft 1.21.11** + Meteor Client.
 | **Gooba Sus Chunk V2** | Suspicious chunks + simulation-distance area overlay |
 | **Gooba Chunk Finder** | Base-like chunks (chests, shulkers, hoppers, workstations, etc.) |
 | **Tunneler** | Plans tunnel routes at Y -50..-44 and branches until a base is found |
-| **Gooba Free Look** | Turn the camera with the mouse without changing where you face or walk |
+| **Gooba Free Look** | Turn the camera with the mouse without changing where you face or walk (zoom, smooth look, ease back, hold key) |
+| **Gooba Freecam** | Fly a detached camera; mouse wheel = speed |
+| **Gooba Stutter Debug** | Reports what causes lag spikes |
 
 ## Requirements
 
@@ -25,5 +27,5 @@ Fabric addon for **Minecraft 1.21.11** + Meteor Client.
 ./gradlew build
 ```
 
-Output: `build/libs/gooba-d-1.4.0.jar`  
+Output: `build/libs/gooba-d-1.5.0.jar`  
 Put in `.minecraft/mods/` with Meteor Client.

@@ -1,6 +1,7 @@
 package dev.gooba.addon.modules;
 
 import dev.gooba.addon.GoobaDAddon;
+import dev.gooba.addon.util.ScanBudget;
 import meteordevelopment.meteorclient.events.render.Render3DEvent;
 import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.renderer.ShapeMode;
@@ -90,6 +91,7 @@ public class GoobaSusChunkFinder extends Module {
     private final Map<Long, List<BlockPos>> lightEsp = new ConcurrentHashMap<>();
     private final Set<Long> notified = ConcurrentHashMap.newKeySet();
     private int tick;
+    private final Map<Long, Long> lastScan = new HashMap<>();
 
     public GoobaSusChunkFinder() {
         super(GoobaDAddon.CATEGORY, "gooba-sus-chunk-finder",
@@ -103,6 +105,7 @@ public class GoobaSusChunkFinder extends Module {
         lightEsp.clear();
         notified.clear();
         tick = 0;
+        lastScan.clear();
     }
 
     @Override
@@ -117,26 +120,20 @@ public class GoobaSusChunkFinder extends Module {
     private void onTick(TickEvent.Post event) {
         if (mc.world == null || mc.player == null) return;
         tick++;
-        if (tick % 15 != 0) return;
+        if (tick % 2 != 0) return;
 
         ChunkPos center = mc.player.getChunkPos();
         int r = scanRadius.get();
-        Set<Long> live = new HashSet<>();
+        ScanBudget.run("sus-chunk-finder", lastScan, r, 3000, (cp, chunk) -> scanChunk(cp, chunk, cp.toLong()));
 
-        for (int dx = -r; dx <= r; dx++) {
-            for (int dz = -r; dz <= r; dz++) {
-                ChunkPos cp = new ChunkPos(center.x + dx, center.z + dz);
-                WorldChunk chunk = mc.world.getChunk(cp.x, cp.z);
-                if (chunk == null || chunk.isEmpty()) continue;
-                long key = cp.toLong();
-                live.add(key);
-                scanChunk(cp, chunk, key);
-            }
-        }
-
-        flagged.keySet().removeIf(k -> !live.contains(k));
-        leakEsp.keySet().removeIf(k -> !live.contains(k));
-        lightEsp.keySet().removeIf(k -> !live.contains(k));
+        // forget chunks that are no longer loaded or are too far away
+        java.util.function.LongPredicate gone = k -> {
+            ChunkPos p = new ChunkPos(k);
+            return Math.abs(p.x - center.x) > r || Math.abs(p.z - center.z) > r || !mc.world.getChunkManager().isChunkLoaded(p.x, p.z);
+        };
+        flagged.keySet().removeIf(k -> gone.test(k));
+        leakEsp.keySet().removeIf(k -> gone.test(k));
+        lightEsp.keySet().removeIf(k -> gone.test(k));
     }
 
     private void scanChunk(ChunkPos cp, WorldChunk chunk, long key) {

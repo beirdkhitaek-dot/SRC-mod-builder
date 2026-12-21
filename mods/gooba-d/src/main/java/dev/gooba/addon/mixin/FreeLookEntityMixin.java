@@ -15,8 +15,8 @@ public class FreeLookEntityMixin {
     private void gooba$turn(double dx, double dy, CallbackInfo ci) {
         if ((Object) this != MinecraftClient.getInstance().player) return;
         GoobaFreeLook f = GoobaFreeLook.get();
-        if (f != null && f.looking()) {
-            f.turn(dx, dy);
+        if (f != null && f.capturesMouse()) {
+            f.addMouse(dx, dy);
             ci.cancel();
         }
     }

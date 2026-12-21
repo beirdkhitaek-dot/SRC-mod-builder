@@ -4,7 +4,11 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "FreeLookCameraMixin",
-    "FreeLookEntityMixin"
+    "FreeLookEntityMixin",
+    "FreecamInputMixin",
+    "GoobaMouseMixin",
+    "FreecamHandMixin",
+    "InputAccessor"
   ],
   "injectors": {
     "defaultRequire": 0

@@ -1,6 +1,7 @@
 package dev.gooba.addon.modules;
 
 import dev.gooba.addon.GoobaDAddon;
+import dev.gooba.addon.util.ScanBudget;
 import meteordevelopment.meteorclient.events.render.Render3DEvent;
 import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.renderer.ShapeMode;
@@ -116,34 +117,30 @@ public class GoobaChunkFinder extends Module {
     public void onDeactivate() {
         flagged.clear();
         notified.clear();
+        lastScan.clear();
     }
+
+    private final java.util.Map<Long, Long> lastScan = new java.util.HashMap<>();
 
     @EventHandler
     private void onTick(TickEvent.Post event) {
         if (mc.world == null || mc.player == null) return;
         ticks++;
-        if (ticks % 15 != 0) return;
+        if (ticks % 2 != 0) return;
 
-        ChunkPos center = mc.player.getChunkPos();
-        int radius = 5;
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                ChunkPos cp = new ChunkPos(center.x + dx, center.z + dz);
-                WorldChunk chunk = mc.world.getChunk(cp.x, cp.z);
-                if (chunk == null || chunk.isEmpty()) continue;
-                int score = score(cp, chunk);
-                if (score >= minScore.get()) {
-                    long key = cp.toLong();
-                    Flag old = flagged.get(key);
-                    if (old == null || score > old.score) {
-                        flagged.put(key, new Flag(cp, score));
-                        if (chatNotify.get() && notified.add(key)) {
-                            info("Base-like chunk @ %d %d (score %d)".formatted(cp.x * 16 + 8, cp.z * 16 + 8, score));
-                        }
+        ScanBudget.run("chunk-finder", lastScan, 5, 3000, (cp, chunk) -> {
+            int score = score(cp, chunk);
+            if (score >= minScore.get()) {
+                long key = cp.toLong();
+                Flag old = flagged.get(key);
+                if (old == null || score > old.score) {
+                    flagged.put(key, new Flag(cp, score));
+                    if (chatNotify.get() && notified.add(key)) {
+                        info("Base-like chunk @ %d %d (score %d)".formatted(cp.x * 16 + 8, cp.z * 16 + 8, score));
                     }
                 }
             }
-        }
+        });
     }
 
     private int score(ChunkPos cp, WorldChunk chunk) {
