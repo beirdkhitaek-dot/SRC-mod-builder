@@ -71,6 +71,9 @@ public class LevelRendererMixin {
         if (modules.netheriteFinder.isEnabled()) {
             NetheriteFinderRenderer.render(bufferSource, poseStack, cam, modules.netheriteFinder);
         }
+        if (modules.tunneler != null && modules.tunneler.isEnabled()) {
+            dev.ferroe.render.TunnelerRenderer.render(bufferSource, poseStack, cam, modules.tunneler);
+        }
         if (modules.tunnelBaseFinder != null && modules.tunnelBaseFinder.isEnabled()) {
             TunnelBaseFinderRenderer.render(bufferSource, poseStack, cam);
         }

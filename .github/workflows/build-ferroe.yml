@@ -23,23 +23,21 @@ jobs:
         working-directory: mods/ferroe
         run: gradle build --no-daemon --stacktrace
       - name: Name jar with version
-        run: cp mods/ferroe/build/libs/neverskid-1.2.0.jar neverskid-v1.2.0.jar
+        run: cp mods/ferroe/build/libs/neverskid-1.3.0.jar neverskid-v1.3.0.jar
       - uses: actions/upload-artifact@v4
         with:
-          name: neverskid-v1.2.0
-          path: neverskid-v1.2.0.jar
+          name: neverskid-v1.3.0
+          path: neverskid-v1.3.0.jar
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "neverskid-v1.2.0-build${{ github.run_number }}" neverskid-v1.2.0.jar \
+          gh release create "neverskid-v1.3.0-build${{ github.run_number }}" neverskid-v1.3.0.jar \
             --target "${{ github.sha }}" \
-            --title "NeverSkid v1.2.0 - Choose your menu: Terminal, Sidebar Glass, iOS (1.21.11)" \
+            --title "NeverSkid v1.3.0 - Addons section + Tunneler (1.21.11)" \
             --notes "## What's new
-          - Renamed to NeverSkid.
-          - Three menu styles you can switch in-game: Terminal (prompt + command search), Sidebar Glass (sidebar + settings + search on a glass card), and Dropdown iOS (the panel menu, now black and white).
-          - Fill styles: Gradient (default), Solid, Glass, Aurora. Black and white by default; Color A and Color B are yours to change.
-          - Custom background: one photo, or a folder of frames for video. Fit modes Cover, Contain, Stretch plus a dim slider.
+          - New Addons section in the menu. In Sidebar Glass and Terminal use the Client / Addons switch; in Dropdown iOS there is an Addons panel.
+          - First addon module: Tunneler (from the Gooba addon). It plans strip routes in the Y -50..-44 layer that never repeat, shows them in the world, and scans for bases.
 
           ## How to use
-          Press Right Shift to open the menu, open the NeverSkid module in the Client category, and pick GUI Style, Fill Style and Background. Put pictures in .minecraft/neverskid/backgrounds, then set Background to Image and type the file name. For video, cut it into frames (ffmpeg -i clip.mp4 -vf scale=1280:-1 -r 24 frames/%04d.jpg), put the frames folder in backgrounds, set Background to Frames and type the folder name. Needs Fabric 1.21.11 + Fabric API."
+          Open the menu with Right Shift, switch to Addons, click Tunneler and turn it on. Dig down to the layer, then follow the cyan route. Orange marks where new routes start, red boxes are base-like chunks. Needs Fabric 1.21.11 + Fabric API."

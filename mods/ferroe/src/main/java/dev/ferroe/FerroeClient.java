@@ -32,7 +32,7 @@ import org.slf4j.helpers.NOPLogger;
 public final class FerroeClient implements ClientModInitializer {
     public static final String MOD_ID = "ferroclient";
     public static final String NAME = "NeverSkid";
-    public static final String VERSION = "1.2.0";
+    public static final String VERSION = "1.3.0";
     /** Silent — no client log spam. */
     public static final Logger LOGGER = NOPLogger.NOP_LOGGER;
 

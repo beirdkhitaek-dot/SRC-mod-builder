@@ -30,7 +30,9 @@ public class NeverSkidScreen extends ClickGuiScreen {
 
     private final boolean terminal;
     private final long openedAt = System.currentTimeMillis();
+    private boolean addons;
     private int cat = -1; // -1 = all
+    private final float[][] scopeBtn = new float[2][4];
     private String query = "";
     private Module open;
     private final List<SettingWidget> widgets = new ArrayList<>();
@@ -57,16 +59,27 @@ public class NeverSkidScreen extends ClickGuiScreen {
         return FerroeClient.themes().current();
     }
 
+    /** Categories shown as tabs: the client ones, or just Addons. */
+    private List<Category> cats() {
+        List<Category> out = new ArrayList<>();
+        for (Category c : Category.values()) {
+            if ((c == Category.ADDON) == addons) {
+                out.add(c);
+            }
+        }
+        return out;
+    }
+
     private List<Module> visible() {
         List<Module> out = new ArrayList<>();
         String q = query.trim().toLowerCase();
-        Category[] cats = Category.values();
+        List<Category> cats = cats();
         for (Module m : FerroeClient.modules().all()) {
             if (!q.isEmpty()) {
                 if (m.getName().toLowerCase().contains(q) || m.getDescription().toLowerCase().contains(q)) {
                     out.add(m);
                 }
-            } else if (cat < 0 || m.getCategory() == cats[cat]) {
+            } else if (cat < 0 ? cats.contains(m.getCategory()) : m.getCategory() == cats.get(cat)) {
                 out.add(m);
             }
         }
@@ -78,28 +91,39 @@ public class NeverSkidScreen extends ClickGuiScreen {
         wh = Math.min(terminal ? 430.0F : 480.0F, uh - 24.0F);
         wx = (uw - ww) / 2.0F;
         wy = (uh - wh) / 2.0F;
-        int n = Category.values().length + 1;
+        int n = cats().size() + 1;
+        scopeButtons();
         if (terminal) {
             float tx = wx + 14.0F;
             for (int i = 0; i < n; i++) {
                 String label = tabLabel(i);
                 float tw = label.length() * 7.2F + 16.0F;
-                tabs[i][0] = tx; tabs[i][1] = wy + 34.0F; tabs[i][2] = tw; tabs[i][3] = 22.0F;
+                tabs[i][0] = tx; tabs[i][1] = wy + 36.0F; tabs[i][2] = tw; tabs[i][3] = 22.0F;
                 tx += tw + 6.0F;
             }
             lx = wx + 12.0F; ly = wy + 92.0F; lw = ww * 0.45F; lh = wh - 104.0F;
         } else {
             float sideW = 150.0F;
             for (int i = 0; i < n; i++) {
-                tabs[i][0] = wx + 10.0F; tabs[i][1] = wy + 58.0F + i * 30.0F; tabs[i][2] = sideW - 20.0F; tabs[i][3] = 26.0F;
+                tabs[i][0] = wx + 10.0F; tabs[i][1] = wy + 84.0F + i * 30.0F; tabs[i][2] = sideW - 20.0F; tabs[i][3] = 26.0F;
             }
             lx = wx + sideW + 8.0F; ly = wy + 58.0F; lw = (ww - sideW - 24.0F) * 0.45F; lh = wh - 70.0F;
         }
         sx = lx + lw + 12.0F; sy = ly; sw = wx + ww - 12.0F - sx; sh = lh;
     }
 
+    private void scopeButtons() {
+        if (terminal) {
+            scopeBtn[0] = new float[] {wx + ww - 150.0F, wy + 6.0F, 70.0F, 20.0F};
+            scopeBtn[1] = new float[] {wx + ww - 76.0F, wy + 6.0F, 70.0F, 20.0F};
+        } else {
+            scopeBtn[0] = new float[] {wx + 10.0F, wy + 50.0F, 68.0F, 22.0F};
+            scopeBtn[1] = new float[] {wx + 82.0F, wy + 50.0F, 62.0F, 22.0F};
+        }
+    }
+
     private String tabLabel(int i) {
-        return i == 0 ? "all" : Category.values()[i - 1].getDisplayName().toLowerCase();
+        return i == 0 ? "all" : cats().get(i - 1).getDisplayName().toLowerCase();
     }
 
     private void openModule(Module m) {
@@ -166,7 +190,18 @@ public class NeverSkidScreen extends ClickGuiScreen {
         }
 
         // category tabs
-        int n = Category.values().length + 1;
+        int n = cats().size() + 1;
+        for (int i = 0; i < 2; i++) {
+            float[] sb = scopeBtn[i];
+            boolean on = (i == 1) == addons;
+            String lab = i == 0 ? "Client" : "Addons";
+            if (terminal) {
+                vg.text((on ? "<" : " ") + lab.toLowerCase() + (on ? ">" : " "), sb[0] + 4.0F, sb[1] + 11.0F, 12.0F, on ? GREEN : muted);
+            } else {
+                vg.rect(sb[0], sb[1], sb[2], sb[3], 11.0F, Colors.withAlpha(0xFFFFFFFF, on ? 0.20F : 0.06F));
+                vg.text(lab, sb[0] + 12.0F, sb[1] + 11.0F, 12.0F, on ? text : muted);
+            }
+        }
         for (int i = 0; i < n; i++) {
             float[] b = tabs[i];
             boolean sel = (cat + 1) == i && query.isEmpty();
@@ -182,7 +217,7 @@ public class NeverSkidScreen extends ClickGuiScreen {
                 } else if (hov) {
                     vg.rect(b[0], b[1], b[2], b[3], 9.0F, Colors.withAlpha(0xFFFFFFFF, 0.07F));
                 }
-                String label = i == 0 ? "All" : Category.values()[i - 1].getDisplayName();
+                String label = i == 0 ? "All" : cats().get(i - 1).getDisplayName();
                 vg.text(label, b[0] + 12.0F, b[1] + 13.0F, 13.0F, sel ? text : muted);
             }
         }
@@ -267,7 +302,17 @@ public class NeverSkidScreen extends ClickGuiScreen {
             return true;
         }
         layout(OverlayRenderer.uiWidth(), OverlayRenderer.uiHeight());
-        for (int i = 0; i < Category.values().length + 1; i++) {
+        for (int i = 0; i < 2; i++) {
+            if (in(mx, my, scopeBtn[i][0], scopeBtn[i][1], scopeBtn[i][2], scopeBtn[i][3])) {
+                addons = i == 1;
+                cat = -1;
+                query = "";
+                listScroll = 0;
+                UiSounds.hover();
+                return true;
+            }
+        }
+        for (int i = 0; i < cats().size() + 1; i++) {
             if (in(mx, my, tabs[i][0], tabs[i][1], tabs[i][2], tabs[i][3])) {
                 cat = i - 1;
                 query = "";

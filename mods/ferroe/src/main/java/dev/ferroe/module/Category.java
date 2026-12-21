@@ -5,7 +5,8 @@ public enum Category {
     MISC("Misc", "misc"),
     DONUT("Donut", "donut"),
     RENDER("Render", "render"),
-    CLIENT("Client", "client");
+    CLIENT("Client", "client"),
+    ADDON("Addons", "misc");
 
     private final String displayName;
     private final String iconId;

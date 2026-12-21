@@ -111,6 +111,7 @@ public final class ModuleManager {
     public StaffListModule staffList;
     public SusChunkFinderModule susChunkFinder;
     public ChunkFinderModule chunkFinder;
+    public dev.ferroe.module.modules.addon.TunnelerModule tunneler;
 
     public FullbrightModule fullbright;
     public HoleEspModule holeEsp;
@@ -173,6 +174,8 @@ public final class ModuleManager {
         register(staffList = new StaffListModule());
         register(susChunkFinder = new SusChunkFinderModule());
         register(chunkFinder = new ChunkFinderModule());
+
+        register(tunneler = new dev.ferroe.module.modules.addon.TunnelerModule());
 
         register(fullbright = new FullbrightModule());
         register(holeEsp = new HoleEspModule());
