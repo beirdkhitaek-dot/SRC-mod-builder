@@ -9,6 +9,7 @@ Fabric addon for **Minecraft 1.21.11** + Meteor Client.
 | **Gooba Sus Chunk Finder** | Growth / player-activity evidence (amethyst, kelp, vines, bamboo, bee nests, sideways deepslate) |
 | **Gooba Sus Chunk V2** | Suspicious chunks + simulation-distance area overlay |
 | **Gooba Chunk Finder** | Base-like chunks (chests, shulkers, hoppers, workstations, etc.) |
+| **Tunneler** | Plans tunnel routes at Y -50..-44 and branches until a base is found |
 
 ## Requirements
 
@@ -23,5 +24,5 @@ Fabric addon for **Minecraft 1.21.11** + Meteor Client.
 ./gradlew build
 ```
 
-Output: `build/libs/gooba-d-1.0.0.jar`  
+Output: `build/libs/gooba-d-1.3.0.jar`  
 Put in `.minecraft/mods/` with Meteor Client.

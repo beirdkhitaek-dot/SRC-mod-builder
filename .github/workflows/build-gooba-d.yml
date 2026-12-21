@@ -23,16 +23,21 @@ jobs:
         working-directory: mods/gooba-d
         run: gradle build --no-daemon --stacktrace
       - name: Name jar with version
-        run: cp mods/gooba-d/build/libs/gooba-d-1.0.0.jar gooba-d-v1.0.0.jar
+        run: cp mods/gooba-d/build/libs/gooba-d-1.3.0.jar gooba-d-v1.3.0.jar
       - uses: actions/upload-artifact@v4
         with:
-          name: gooba-d-v1.0.0
-          path: gooba-d-v1.0.0.jar
+          name: gooba-d-v1.3.0
+          path: gooba-d-v1.3.0.jar
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "gooba-d-v1.0.0-build${{ github.run_number }}" gooba-d-v1.0.0.jar \
+          gh release create "gooba-d-v1.3.0-build${{ github.run_number }}" gooba-d-v1.3.0.jar \
             --target "${{ github.sha }}" \
-            --title "Gooba D v1.0.0 - Meteor addon (1.21.11)" \
-            --notes "Gooba D 1.0.0 for Meteor Client on Minecraft 1.21.11. Modules: Gooba Sus Chunk Finder, Sus Chunk V2, Chunk Finder. Put the jar in your mods folder next to Meteor Client."
+            --title "Gooba D v1.3.0 - Tunneler + amethyst/light ESP (1.21.11)" \
+            --notes "## What's new
+          - New module: Tunneler. Plans tunnel routes at Y -50 to -44 and tries new directions until it finds a base.
+          - Gooba Sus Chunk Finder now has an ESP group: amethyst leak boxes and block-light hits, plus whole-chunk boxes.
+
+          ## How to use
+          Put the jar in your mods folder next to Meteor Client (Minecraft 1.21.11). Open the Gooba D tab. Turn on Tunneler, dig down to Y -50 to -44, and follow the cyan route. In Gooba Sus Chunk Finder, use the ESP settings to switch each highlight on or off."

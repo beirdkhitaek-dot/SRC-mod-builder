@@ -3,6 +3,7 @@ package dev.gooba.addon;
 import dev.gooba.addon.modules.GoobaChunkFinder;
 import dev.gooba.addon.modules.GoobaSusChunkFinder;
 import dev.gooba.addon.modules.GoobaSusChunkV2;
+import dev.gooba.addon.modules.Tunneler;
 import meteordevelopment.meteorclient.addons.MeteorAddon;
 import meteordevelopment.meteorclient.systems.modules.Category;
 import meteordevelopment.meteorclient.systems.modules.Modules;
@@ -20,6 +21,7 @@ public class GoobaDAddon extends MeteorAddon {
         Modules.get().add(new GoobaSusChunkFinder());
         Modules.get().add(new GoobaSusChunkV2());
         Modules.get().add(new GoobaChunkFinder());
+        Modules.get().add(new Tunneler());
     }
 
     @Override
