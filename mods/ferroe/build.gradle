@@ -1,0 +1,41 @@
+plugins {
+	id 'fabric-loom' version '1.19.7'
+}
+
+version = "1.1.0"
+group = "dev.ferroe"
+
+base {
+	archivesName = "ferroe"
+}
+
+repositories {
+	mavenCentral()
+	maven { url = "https://maven.fabricmc.net/" }
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:1.21.11"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:0.17.3"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:0.141.3+1.21.11"
+	modImplementation "io.github.llamalad7:mixinextras-fabric:0.4.1"
+
+	include(implementation("org.lwjgl:lwjgl-nanovg:3.3.3"))
+	include(implementation("org.lwjgl:lwjgl-nanovg:3.3.3:natives-windows"))
+	include(implementation("org.lwjgl:lwjgl-nanovg:3.3.3:natives-windows-arm64"))
+	include(implementation("org.lwjgl:lwjgl-nanovg:3.3.3:natives-linux"))
+	include(implementation("org.lwjgl:lwjgl-nanovg:3.3.3:natives-linux-arm64"))
+	include(implementation("org.lwjgl:lwjgl-nanovg:3.3.3:natives-macos"))
+	include(implementation("org.lwjgl:lwjgl-nanovg:3.3.3:natives-macos-arm64"))
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+	it.options.compilerArgs += ["-Xmaxerrs", "1000"]
+}

@@ -1,0 +1,44 @@
+name: Build Ferroe Client (Fabric 1.21.11)
+on:
+  push:
+    paths: ['mods/ferroe/**', '.github/workflows/build-ferroe.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.0"
+      - name: Build jar
+        working-directory: mods/ferroe
+        run: gradle build --no-daemon --stacktrace
+      - name: Name jar with version
+        run: cp mods/ferroe/build/libs/ferroe-1.1.0.jar ferroe-client-v1.1.0.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ferroe-client-v1.1.0
+          path: ferroe-client-v1.1.0.jar
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "ferroe-v1.1.0-build${{ github.run_number }}" ferroe-client-v1.1.0.jar \
+            --target "${{ github.sha }}" \
+            --title "Ferroe Client v1.1.0 - Less lag (1.21.11)" \
+            --notes "## What's new
+          - Storage ESP no longer sweeps every loaded chunk on every frame. It now checks about twice a second and draws from a saved list. Pistons now show only while the server is moving them.
+          - Block ESP scans a few chunks per tick instead of up to 80 chunks and 600,000 blocks, which removes the stutter when it scans.
+          - Chunk Finder and Sus Chunk Finder scan fewer chunks per tick, even when you fly fast.
+
+          ## How to use
+          Nothing to change. Put the jar in your mods folder (Fabric 1.21.11 + Fabric API). Scans are a little slower to finish and much smoother to play."
