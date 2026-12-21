@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.gooba.addon.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "FreeLookCameraMixin",
+    "FreeLookEntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

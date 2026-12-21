@@ -9,6 +9,7 @@
   "license": "MIT",
   "icon": "assets/gooba-d/icon.png",
   "environment": "client",
+  "mixins": ["gooba-d.mixins.json"],
   "entrypoints": {
     "meteor": [
       "dev.gooba.addon.GoobaDAddon"
