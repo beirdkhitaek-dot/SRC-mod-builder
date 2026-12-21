@@ -27,5 +27,5 @@ Fabric addon for **Minecraft 1.21.11** + Meteor Client.
 ./gradlew build
 ```
 
-Output: `build/libs/gooba-d-1.5.0.jar`  
+Output: `build/libs/gooba-d-1.5.1.jar`  
 Put in `.minecraft/mods/` with Meteor Client.

@@ -231,25 +231,35 @@ public class Tunneler extends Module {
             return;
         }
 
-        int bearing = pickNextBearing();
+        BlockPos start = (legStart != null) ? legStart : branchOrigin;
+        int bearing = -1;
+        List<BlockPos> candidate = new ArrayList<>();
+        while (true) {
+            bearing = pickNextBearing();
+            if (bearing < 0) break;
+            usedBearings.add(bearing); // a bearing is never tried twice
+            candidate.clear();
+            buildBearingLeg(start, bearing, legLength.get(), candidate);
+            if (!overlapsDone(candidate)) break; // new ground
+            if (chatLog.get()) info("Bearing %d° repeats an old route - skipped.".formatted(bearing));
+            bearing = -1;
+        }
         if (bearing < 0) {
             phase = Phase.EXHAUSTED;
-            status = "no bearings left";
-            if (chatLog.get()) warning("No unused bearings left.");
+            status = "no new routes left";
+            if (chatLog.get()) warning("No new route left that does not repeat an old one.");
             return;
         }
 
-        usedBearings.add(bearing);
         legDir = directionFromBearing(bearing);
-        BlockPos start = (legStart != null) ? legStart : branchOrigin;
         activeLeg.clear();
-        buildStraightLeg(start, legDir, legLength.get(), activeLeg);
+        activeLeg.addAll(candidate);
         legIndex = 0;
         legsRun++;
         totalPlannedBlocks += activeLeg.size();
         phase = Phase.DIG_LEG;
-        status = "dig leg #%d %s (%d°)".formatted(legsRun, legDir, bearing);
-        if (chatLog.get()) info("Route leg #%d → %s for %d blocks.".formatted(legsRun, legDir, activeLeg.size()));
+        status = "dig leg #%d (%d°)".formatted(legsRun, bearing);
+        if (chatLog.get()) info("Route leg #%d at %d° for %d blocks.".formatted(legsRun, bearing, activeLeg.size()));
     }
 
     private void tickDigLeg() {
@@ -380,6 +390,37 @@ public class Tunneler extends Module {
     private int quantise(int deg, int step) {
         int d = ((deg % 360) + 360) % 360;
         return (d / step) * step;
+    }
+
+    /** Straight tunnel along any bearing (diagonals too), each block listed once. */
+    private void buildBearingLeg(BlockPos start, int bearing, int length, List<BlockPos> out) {
+        int y = clampSpine(start.getY());
+        double rad = Math.toRadians(bearing);
+        double dx = -Math.sin(rad), dz = Math.cos(rad);
+        int half = Math.max(0, (legWidth.get() - 1) / 2);
+        Set<Long> seen = new HashSet<>();
+        for (int i = 1; i <= length; i++) {
+            int x = start.getX() + (int) Math.round(dx * i);
+            int z = start.getZ() + (int) Math.round(dz * i);
+            for (int w = -half; w <= half; w++) {
+                // sideways offset is perpendicular to the bearing
+                int sx = x + (int) Math.round(-dz * w);
+                int sz = z + (int) Math.round(dx * w);
+                BlockPos p = new BlockPos(sx, y, sz);
+                if (seen.add(p.asLong())) out.add(p);
+            }
+        }
+    }
+
+    /** True when a planned leg mostly runs over blocks of routes already planned or finished. */
+    private boolean overlapsDone(List<BlockPos> leg) {
+        if (completedLegs.isEmpty() && activeLeg.isEmpty()) return false;
+        Set<Long> old = new HashSet<>();
+        for (List<BlockPos> l : completedLegs) for (BlockPos p : l) old.add(p.asLong());
+        for (BlockPos p : activeLeg) old.add(p.asLong());
+        int same = 0;
+        for (BlockPos p : leg) if (old.contains(p.asLong())) same++;
+        return same > leg.size() * 0.25;
     }
 
     private Direction directionFromBearing(int deg) {

@@ -23,23 +23,20 @@ jobs:
         working-directory: mods/gooba-d
         run: gradle build --no-daemon --stacktrace
       - name: Name jar with version
-        run: cp mods/gooba-d/build/libs/gooba-d-1.5.0.jar gooba-d-v1.5.0.jar
+        run: cp mods/gooba-d/build/libs/gooba-d-1.5.1.jar gooba-d-v1.5.1.jar
       - uses: actions/upload-artifact@v4
         with:
-          name: gooba-d-v1.5.0
-          path: gooba-d-v1.5.0.jar
+          name: gooba-d-v1.5.1
+          path: gooba-d-v1.5.1.jar
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "gooba-d-v1.5.0-build${{ github.run_number }}" gooba-d-v1.5.0.jar \
+          gh release create "gooba-d-v1.5.1-build${{ github.run_number }}" gooba-d-v1.5.1.jar \
             --target "${{ github.sha }}" \
-            --title "Gooba D v1.5.0 - Freecam, full Free Look, smoother game (1.21.11)" \
+            --title "Gooba D v1.5.1 - Tunneler never repeats a route (1.21.11)" \
             --notes "## What's new
-          - New module: Gooba Freecam. Fly a camera around with WASD, Space and Shift while your body stays still. Mouse wheel changes the speed.
-          - Gooba Free Look now has: camera clip, third person, scroll zoom, zoom animation, smooth look, ease back and hold key.
-          - Fewer lag spikes: the chunk scanners (Sus Chunk Finder, Sus Chunk V2, Chunk Finder, Tunneler) now scan a little each tick, nearest chunks first, instead of freezing the game.
-          - New module: Gooba Stutter Debug. Tells you in chat what caused a lag spike.
+          - Tunneler fixed: it no longer plans the same route twice. Diagonal routes are now real diagonals (before, they could copy a straight route), and any new route that mostly runs over an old one is skipped.
 
           ## How to use
-          Put the jar in your mods folder next to Meteor Client (Minecraft 1.21.11). Open the Gooba D tab. Turn on Gooba Freecam or Gooba Free Look. If the game stutters, turn on Gooba Stutter Debug and read the chat messages; lower scan-budget-ms if scans are the cause."
+          Put the jar in your mods folder next to Meteor Client (Minecraft 1.21.11). Nothing to change: turn on Tunneler as before. Chat shows each route's direction, and a line when a repeat is skipped."
