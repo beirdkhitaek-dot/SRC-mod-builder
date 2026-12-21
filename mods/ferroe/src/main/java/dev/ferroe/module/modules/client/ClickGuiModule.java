@@ -8,6 +8,8 @@ import dev.ferroe.settings.BooleanSetting;
 import dev.ferroe.settings.ColorSetting;
 import dev.ferroe.settings.ModeSetting;
 import dev.ferroe.settings.SliderSetting;
+import dev.ferroe.settings.StringSetting;
+import dev.ferroe.gui.NeverSkidScreen;
 import dev.ferroe.theme.Theme;
 import dev.ferroe.theme.ThemeManager;
 import java.util.Objects;
@@ -18,10 +20,24 @@ public class ClickGuiModule extends Module {
     public final SliderSetting blurStrength = addSetting(new SliderSetting("Blur Strength", "Background blur amount", 6.0, 1.0, 10.0, 1.0));
     public final ModeSetting font = addSetting(new ModeSetting("Font", "GUI font", "Custom", "Custom", "Soft"));
     public final ModeSetting theme = addSetting(new ModeSetting(
-            "Theme", "Accent theme", "Ferroe",
+            "Theme", "Accent theme", "Custom",
             "Ferroe", "Amethyst", "Midnight", "Orchid", "Lavender", "Rainbow", "Custom"));
     public final ColorSetting accent = addSetting(new ColorSetting(
-            "Accent", "Custom accent color (Custom theme)", 0xFFA855F7));
+            "Accent", "Custom accent color (Custom theme)", 0xFFEDEDEF));
+    public final ModeSetting guiStyle = addSetting(new ModeSetting(
+            "GUI Style", "Pick the menu layout", "Sidebar Glass", "Sidebar Glass", "Terminal", "Dropdown iOS"));
+    public final ModeSetting fillStyle = addSetting(new ModeSetting(
+            "Fill Style", "How panels are filled", "Gradient", "Gradient", "Solid", "Glass", "Aurora"));
+    public final ColorSetting colorA = addSetting(new ColorSetting("Color A", "Gradient start (black by default)", 0xFF0A0A0C));
+    public final ColorSetting colorB = addSetting(new ColorSetting("Color B", "Gradient end (grey/white by default)", 0xFF4B4B52));
+    public final ModeSetting bgMode = addSetting(new ModeSetting(
+            "Background", "None, one photo, or a folder of frames (video)", "None", "None", "Image", "Frames"));
+    public final StringSetting bgFile = addSetting(new StringSetting(
+            "Background File", "File (or folder for Frames) inside .minecraft/neverskid/backgrounds", "", 64, "photo.png"));
+    public final ModeSetting bgFit = addSetting(new ModeSetting(
+            "Background Fit", "Cover fills the screen, Contain shows all, Stretch squeezes", "Cover", "Cover", "Contain", "Stretch"));
+    public final SliderSetting bgDim = addSetting(new SliderSetting("Background Dim", "Darken the background so text stays readable", 35.0, 0.0, 90.0, 5.0));
+    public final SliderSetting bgFps = addSetting(new SliderSetting("Frames FPS", "Playback speed for Frames", 24.0, 1.0, 60.0, 1.0));
     public final BooleanSetting uiSounds = addSetting(new BooleanSetting(
             "UI Sounds", "Play soft ClickGUI sounds", true));
 
@@ -32,7 +48,7 @@ public class ClickGuiModule extends Module {
     private boolean syncingGui;
 
     public ClickGuiModule() {
-        super("Ferroe+", "Opens the Ferroe Client menu — themes, blur, fonts", Category.CLIENT);
+        super("NeverSkid", "Menu style, colors, gradient and custom background", Category.CLIENT);
         getKeybind().set(344); // RSHIFT
         SliderSetting strength = blurStrength;
         BooleanSetting blurOn = blur;
@@ -42,6 +58,10 @@ public class ClickGuiModule extends Module {
         ModeSetting themeSetting = theme;
         Objects.requireNonNull(themeSetting);
         accentSetting.visibleWhen(() -> themeSetting.is("Custom"));
+        bgFile.visibleWhen(() -> !bgMode.is("None"));
+        bgFit.visibleWhen(() -> !bgMode.is("None"));
+        bgDim.visibleWhen(() -> !bgMode.is("None"));
+        bgFps.visibleWhen(() -> bgMode.is("Frames"));
     }
 
     @Override
@@ -71,7 +91,7 @@ public class ClickGuiModule extends Module {
         }
         Minecraft mc = Minecraft.getInstance();
         if (mc != null && !(mc.screen instanceof ClickGuiScreen)) {
-            mc.setScreen(new ClickGuiScreen(mc.screen));
+            mc.setScreen(createScreen(mc.screen));
         }
         forceApplyAppearance();
     }
@@ -113,8 +133,20 @@ public class ClickGuiModule extends Module {
         applyAppearance();
     }
 
+    public ClickGuiScreen createScreen(net.minecraft.client.gui.screens.Screen parent) {
+        return switch (guiStyle.get()) {
+            case "Terminal" -> new NeverSkidScreen(parent, true);
+            case "Sidebar Glass" -> new NeverSkidScreen(parent, false);
+            default -> new ClickGuiScreen(parent);
+        };
+    }
+
     @Override
     public void onTick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.screen instanceof ClickGuiScreen cs && !cs.styleId().equals(guiStyle.get())) {
+            mc.setScreen(createScreen(cs.parentScreen()));
+        }
         applyAppearance();
     }
 

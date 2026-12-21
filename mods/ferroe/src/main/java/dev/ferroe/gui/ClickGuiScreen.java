@@ -34,8 +34,8 @@ public class ClickGuiScreen extends Screen implements NvgDrawable {
 
     private final List<Panel> panels = new ArrayList<>();
     private final Animation openAnim = new Animation(180.0F, 0.0F);
-    private final ConfigPanel configPanel = new ConfigPanel();
-    private final StringEditOverlay stringEditOverlay = new StringEditOverlay(FerroeClient.themes());
+    protected final ConfigPanel configPanel = new ConfigPanel();
+    protected final StringEditOverlay stringEditOverlay = new StringEditOverlay(FerroeClient.themes());
     private final Screen parent;
     private boolean closing;
     private boolean fidgetHovered;
@@ -78,6 +78,14 @@ public class ClickGuiScreen extends Screen implements NvgDrawable {
         }
         guiModule().syncFromScreen(true);
         UiSounds.guiOpen();
+    }
+
+    public String styleId() {
+        return "Dropdown iOS";
+    }
+
+    public Screen parentScreen() {
+        return parent;
     }
 
     public static ClickGuiState state() {
@@ -240,6 +248,7 @@ public class ClickGuiScreen extends Screen implements NvgDrawable {
         }
         vg.save();
         vg.alpha(t);
+        dev.ferroe.gui.look.GuiLook.drawBackdrop(vg, uiWidth, uiHeight, 1.0F);
         // Update panel drag every frame (tick is only 20 Hz — that was the lag).
         if (dragging != null && minecraft != null
                 && GLFW.glfwGetMouseButton(minecraft.getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS) {

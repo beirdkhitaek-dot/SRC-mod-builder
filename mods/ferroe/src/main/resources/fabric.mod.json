@@ -1,10 +1,10 @@
 {
 	"schemaVersion": 1,
 	"id": "ferroclient",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"icon": "assets/ferroclient/icon.png",
-	"name": "Ferroe Client",
-	"description": "Ferroe Client — NanoVG ClickGUI and HUD for Minecraft 1.21.11.",
+	"name": "NeverSkid",
+	"description": "NeverSkid — customizable menu (terminal, sidebar glass, iOS dropdown) and HUD for Minecraft 1.21.11.",
 	"authors": ["Ferroe"],
 	"license": "All-Rights-Reserved",
 	"environment": "client",
