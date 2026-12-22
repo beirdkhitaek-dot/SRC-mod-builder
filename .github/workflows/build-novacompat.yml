@@ -1,0 +1,31 @@
+name: Build Nova Android Compat (Fabric 1.21.1)
+on:
+  push:
+    paths: ['mods/novacompat/**', '.github/workflows/build-novacompat.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - name: Build jar
+        working-directory: mods/novacompat
+        run: gradle build --no-daemon --stacktrace
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "novacompat-v1.1.1-build${{ github.run_number }}" mods/novacompat/build/libs/nova-android-compat-1.1.1.jar \
+            --title "Nova Android Compat 1.1.1 - First Build (Fabric 1.21.1)" \
+            --notes "What's new: first GitHub build, added mod icon. How to use: put the jar and Fabric API in your mods folder (Zalith / Amethyst / Pojav), Minecraft 1.21.1."

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "nova-android-compat",
+  "version": "1.1.1",
+  "name": "Nova Android Compat",
+  "description": "Improved compatibility layer to help PC Fabric clients (like NovaClient) run more stably on Android / PojavLauncher / Amethyst / Zalith.",
+  "authors": ["Grok Compat"],
+  "contact": {},
+  "icon": "assets/nova-android-compat/icon.png",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.androidcompat.NovaAndroidCompat"
+    ]
+  },
+  "mixins": [
+    "nova-android-compat.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21",
+    "java": ">=21"
+  }
+}
