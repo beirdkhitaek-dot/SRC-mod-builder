@@ -1,0 +1,43 @@
+{
+	"required": true,
+	"package": "dev.ferroe.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"AbstractClientPlayerMixin",
+		"AbstractContainerScreenAccessor",
+		"AvatarRendererMixin",
+		"BossEventMixin",
+		"CameraFreeLookMixin",
+		"CameraFreecamMixin",
+		"ChatComponentMixin",
+		"ClientInputAccessor",
+		"ClientCommonPacketListenerMixin",
+		"ClientPacketListenerMixin",
+		"ClientSuggestionProviderMixin",
+		"EntityFreeLookMixin",
+		"EntityFreecamMixin",
+		"EntityHitboxMixin",
+		"EntityNameTagMixin",
+		"GameRendererAccessor",
+		"GameRendererMixin",
+		"GuiCrosshairMixin",
+		"GuiSidebarMixin",
+		"GuiTracerMixin",
+		"KeyboardHandlerMixin",
+		"KeyboardInputFreecamMixin",
+		"KeyMappingAccessor",
+		"LevelRendererMixin",
+		"LightPacketMixin",
+		"LightTextureMixin",
+		"LivingEntitySwingMixin",
+		"LocalPlayerFreecamMixin",
+		"MinecraftAccessor",
+		"MouseHandlerFreecamMixin",
+		"MouseHandlerMixin",
+		"MultiPlayerGameModeAttackMixin",
+		"PlayerTabOverlayMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

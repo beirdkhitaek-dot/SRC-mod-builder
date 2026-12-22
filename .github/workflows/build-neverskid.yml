@@ -1,0 +1,38 @@
+name: Build NeverSkid (Fabric 1.21.11)
+on:
+  push:
+    branches: [neverskid]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.0"
+      - name: Build jar
+        run: gradle build --no-daemon --stacktrace
+      - name: Name jar with version
+        run: cp build/libs/neverskid-1.4.0.jar neverskid-v1.4.0.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neverskid-v1.4.0
+          path: neverskid-v1.4.0.jar
+      - name: Private draft (not published)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "neverskid-v1.4.0-test${{ github.run_number }}" neverskid-v1.4.0.jar \
+            --draft \
+            --target "${{ github.sha }}" \
+            --title "NeverSkid v1.4.0 - PRIVATE test build" \
+            --notes-file RELEASE_NOTES_1.4.0.md

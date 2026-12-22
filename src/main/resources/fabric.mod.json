@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "ferroclient",
+	"version": "1.4.0",
+	"icon": "assets/ferroclient/icon.png",
+	"name": "NeverSkid",
+	"description": "NeverSkid — customizable menu (terminal, sidebar glass, iOS dropdown) and HUD for Minecraft 1.21.11.",
+	"authors": ["Ferroe"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.ferroe.FerroeClient"]
+	},
+	"mixins": ["ferroclient.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.17.3",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
