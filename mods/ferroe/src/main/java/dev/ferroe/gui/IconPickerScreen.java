@@ -141,6 +141,7 @@ public class IconPickerScreen extends Screen implements NvgDrawable {
          pose.popMatrix();
       }
       gg.disableScissor();
+      OverlayRenderer.renderScreenFallback(gg, this, mouseX, mouseY);
    }
 
    private static int gi(float v) {
@@ -170,7 +171,6 @@ public class IconPickerScreen extends Screen implements NvgDrawable {
          int color = Colors.lerp(top, bottom, height <= 1 ? 0.0F : (float) row / (float) (height - 1));
          gg.fill(x0 + inset, y0 + row, x1 - inset, y0 + row + 1, color);
       }
-      OverlayRenderer.renderScreenFallback(gg, this, mouseX, mouseY);
    }
 
    @Override
