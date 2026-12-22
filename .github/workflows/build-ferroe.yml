@@ -28,3 +28,12 @@ jobs:
         with:
           name: neverskid-v1.4.0
           path: neverskid-v1.4.0.jar
+      - name: Private draft (not published)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "neverskid-v1.4.0-test${{ github.run_number }}" neverskid-v1.4.0.jar \
+            --draft \
+            --target "${{ github.sha }}" \
+            --title "NeverSkid v1.4.0 - PRIVATE test build" \
+            --notes-file mods/ferroe/RELEASE_NOTES_1.4.0.md
