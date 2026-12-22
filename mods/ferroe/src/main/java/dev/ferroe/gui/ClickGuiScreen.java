@@ -157,6 +157,7 @@ public class ClickGuiScreen extends Screen implements NvgDrawable {
         }
         int alpha = (int) ((parent != null && minecraft != null && minecraft.level == null ? 48.0F : 68.0F) * openAnim.value());
         guiGraphics.fill(0, 0, width, height, alpha << 24 | 0x0A0910);
+        OverlayRenderer.renderScreenFallback(guiGraphics, this, mouseX, mouseY);
         finishCloseIfDone();
     }
 
@@ -223,7 +224,7 @@ public class ClickGuiScreen extends Screen implements NvgDrawable {
         if (minecraft.level == null) {
             renderPanorama(guiGraphics, partialTick);
         }
-        if (guiModule().blur.get()) {
+        if (guiModule().blur.get() && !dev.ferroe.gui.look.LowEnd.on()) {
             BlurHook.set(guiModule().blurStrength.getFloat() * openAnim.value());
             guiGraphics.blurBeforeThisStratum();
         } else {

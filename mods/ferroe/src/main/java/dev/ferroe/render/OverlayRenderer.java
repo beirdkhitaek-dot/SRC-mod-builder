@@ -35,6 +35,9 @@ public final class OverlayRenderer {
 
     public static float uiScale() {
         Minecraft mc = Minecraft.getInstance();
+        if (!NVGRenderer.nativeOk()) {
+            return Math.max(1.0F, (float) mc.getWindow().getGuiScale());
+        }
         return Math.max(1.0F, (float) mc.getWindow().getHeight() / 1080.0F);
     }
 
@@ -76,7 +79,7 @@ public final class OverlayRenderer {
     }
 
     public static void render() {
-        if (hudManager == null) {
+        if (hudManager == null || !NVGRenderer.nativeOk()) {
             return;
         }
         var modules = FerroeClient.modules();
@@ -181,6 +184,9 @@ public final class OverlayRenderer {
      * drawn twice.
      */
     public static void renderBelowScreen() {
+        if (!NVGRenderer.nativeOk()) {
+            return;
+        }
         var modules = FerroeClient.modules();
         if (modules == null || modules.clickGui == null) {
             return;
@@ -234,6 +240,74 @@ public final class OverlayRenderer {
         }
         if (tracers) {
             ScreenTracerRenderer.clear();
+        }
+    }
+
+    private static boolean fallbackLogged;
+
+    /** Android / no-NanoVG path: draws the HUD with vanilla GuiGraphics at the tail of Gui.render. */
+    public static void renderFallbackHud(net.minecraft.client.gui.GuiGraphics gg) {
+        if (hudManager == null || NVGRenderer.nativeOk()) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        var modules = FerroeClient.modules();
+        if (modules == null || modules.clickGui == null || !worldHudVisible(mc) || mc.screen instanceof NvgDrawable) {
+            return;
+        }
+        boolean chatEditing = mc.screen instanceof ChatScreen;
+        dev.ferroe.render.nanovg.GfxRenderer vg = (dev.ferroe.render.nanovg.GfxRenderer) NVGRenderer.get();
+        vg.bind(gg);
+        try {
+            float uiWidth = mc.getWindow().getGuiScaledWidth();
+            float uiHeight = mc.getWindow().getGuiScaledHeight();
+            safe(() -> {
+                if (HudDragController.isDragging() || chatEditing || HudDragController.isInteractOnly()) {
+                    HudDragController.updateDrag(vg);
+                }
+                hudManager.render(vg, uiWidth, uiHeight);
+                Theme theme = FerroeClient.themes() != null ? FerroeClient.themes().current() : null;
+                if (theme != null) {
+                    if (modules.jumpCircles != null && modules.jumpCircles.isEnabled()) {
+                        JumpCircleRenderer.render(vg, theme, modules.jumpCircles);
+                    }
+                    if (modules.nameTags != null && modules.nameTags.isEnabled()) {
+                        NameTagsRenderer.render(vg, theme, modules.nameTags);
+                    }
+                }
+                if (chatEditing) {
+                    renderChatEditOverlay(vg, uiWidth, uiHeight);
+                }
+                if (notifications != null) {
+                    notifications.renderToasts(vg, uiWidth, uiHeight);
+                }
+                if (ScreenTracerRenderer.hasQueued() && WorldProjection.isValid()) {
+                    ScreenTracerRenderer.render(vg, uiWidth / 2.0F, uiHeight / 2.0F);
+                }
+            });
+        } finally {
+            vg.unbind();
+            ScreenTracerRenderer.clear();
+        }
+    }
+
+    /** Draws an NvgDrawable screen through the fallback renderer (called from the screen's own render). */
+    public static void renderScreenFallback(net.minecraft.client.gui.GuiGraphics gg, NvgDrawable screen, int mouseX, int mouseY) {
+        if (NVGRenderer.nativeOk()) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        dev.ferroe.render.nanovg.GfxRenderer vg = (dev.ferroe.render.nanovg.GfxRenderer) NVGRenderer.get();
+        vg.bind(gg);
+        try {
+            screen.renderNvg(vg, uiMouseX(), uiMouseY(), mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+        } catch (Throwable t) {
+            if (!fallbackLogged) {
+                fallbackLogged = true;
+                FerroeClient.LOGGER.warn("Menu draw failed once (skipping): {}", t.toString());
+            }
+        } finally {
+            vg.unbind();
         }
     }
 

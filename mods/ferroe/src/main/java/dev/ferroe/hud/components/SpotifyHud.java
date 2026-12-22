@@ -248,6 +248,9 @@ public class SpotifyHud extends HudComponent {
    }
 
    private void drawRoundedImage(NVGRenderer vg, int image, float x, float y, float size, float radius) {
+      if (vg.ctx() == 0L) {
+         return;
+      }
       try (MemoryStack stack = MemoryStack.stackPush()) {
          long ctx = vg.ctx();
          NVGPaint paint = NVGPaint.malloc(stack);
@@ -279,6 +282,10 @@ public class SpotifyHud extends HudComponent {
    }
 
    private void triangle(NVGRenderer vg, float x, float cy, float dir, int color) {
+      if (vg.ctx() == 0L) {
+         vg.triangle(x, cy - 7.0F, x, cy + 7.0F, x + dir, cy, color);
+         return;
+      }
       try (MemoryStack stack = MemoryStack.stackPush()) {
          long ctx = vg.ctx();
          NanoVG.nvgBeginPath(ctx);

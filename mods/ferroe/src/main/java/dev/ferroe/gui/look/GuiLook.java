@@ -94,7 +94,7 @@ public final class GuiLook {
         if (m == null) {
             return;
         }
-        int handle = backgroundHandle(vg, m);
+        int handle = (vg.ctx() == 0L || LowEnd.on()) ? -1 : backgroundHandle(vg, m);
         if (handle > 0) {
             vg.rect(0, 0, w, h, 0, Colors.withAlpha(colorA(), alpha));
             IW[0] = 1;

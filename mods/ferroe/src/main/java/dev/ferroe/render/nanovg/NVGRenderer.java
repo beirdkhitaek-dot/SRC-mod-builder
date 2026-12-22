@@ -16,11 +16,12 @@ import org.lwjgl.nanovg.NanoVGGL3;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
-public final class NVGRenderer {
+public class NVGRenderer {
    public static final String FONT_CUSTOM = "custom";
    public static final String FONT_SOFT = "soft";
    private static NVGRenderer instance;
-   private final long ctx = NanoVGGL3.nvgCreate(1);
+   private final long ctx;
+   private static Boolean nativeOk;
    private boolean customLoaded;
    private boolean softLoaded;
    private final List retainedFontData = new ArrayList<>();
@@ -28,7 +29,13 @@ public final class NVGRenderer {
    private final ArrayDeque alphaStack = new ArrayDeque();
    private float appliedAlpha = 1.0F;
 
+   /** Fallback constructor: no NanoVG context (see GfxRenderer). */
+   protected NVGRenderer(boolean fallback) {
+      this.ctx = 0L;
+   }
+
    private NVGRenderer() {
+      this.ctx = NanoVGGL3.nvgCreate(1);
       if (this.ctx == 0L) {
          throw new IllegalStateException("Failed to create NanoVG context");
       } else {
@@ -43,10 +50,26 @@ public final class NVGRenderer {
 
    public static NVGRenderer get() {
       if (instance == null) {
-         instance = new NVGRenderer();
+         try {
+            instance = new NVGRenderer();
+            nativeOk = Boolean.TRUE;
+         } catch (Throwable t) {
+            // Android / Zalith: lwjgl-nanovg natives are not available.
+            nativeOk = Boolean.FALSE;
+            FerroeClient.LOGGER.warn("NanoVG unavailable ({}); using the compatible vanilla renderer", t.toString());
+            instance = new GfxRenderer();
+         }
       }
 
       return instance;
+   }
+
+   /** True when real NanoVG works; false means the vanilla (GuiGraphics) fallback is in use. */
+   public static boolean nativeOk() {
+      if (nativeOk == null) {
+         get();
+      }
+      return nativeOk;
    }
 
    public long ctx() {

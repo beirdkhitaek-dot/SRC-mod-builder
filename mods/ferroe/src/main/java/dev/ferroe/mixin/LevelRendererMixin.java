@@ -71,6 +71,13 @@ public class LevelRendererMixin {
         if (modules.netheriteFinder.isEnabled()) {
             NetheriteFinderRenderer.render(bufferSource, poseStack, cam, modules.netheriteFinder);
         }
+        for (var cv : new dev.ferroe.module.modules.chuklvisual.ChuklVisualModule[] {
+                modules.goobaSusChunk, modules.susChunkV2, modules.chunkFinderV1, modules.amethystEsp}) {
+            if (cv != null && cv.isEnabled()) {
+                cv.renderWorld(bufferSource, poseStack, cam);
+            }
+        }
+        dev.ferroe.render.EspBoxRenderer.flush(bufferSource);
         if (modules.tunneler != null && modules.tunneler.isEnabled()) {
             dev.ferroe.render.TunnelerRenderer.render(bufferSource, poseStack, cam, modules.tunneler);
         }

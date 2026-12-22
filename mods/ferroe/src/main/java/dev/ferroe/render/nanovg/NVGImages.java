@@ -34,6 +34,9 @@ public final class NVGImages {
 
    private static int loadResource(Identifier location) {
       long ctx = NVGRenderer.get().ctx();
+      if (ctx == 0L) {
+         return -1;
+      }
       Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(location);
       if (resource.isEmpty()) {
          return -1;
@@ -60,6 +63,9 @@ public final class NVGImages {
       }
 
       long ctx = NVGRenderer.get().ctx();
+      if (ctx == 0L) {
+         return -1;
+      }
       if (fileImageHandle > 0) {
          NanoVG.nvgDeleteImage(ctx, fileImageHandle);
          fileImageHandle = -1;
@@ -85,6 +91,9 @@ public final class NVGImages {
    }
 
    public static int wrapGlTexture(Identifier textureId, int width, int height) {
+      if (NVGRenderer.get().ctx() == 0L) {
+         return -1;
+      }
       AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(textureId);
       if (texture != null) {
          GpuTexture gpuTexture = texture.getTexture();
@@ -100,6 +109,9 @@ public final class NVGImages {
 
    public static int createDynamic(int width, int height) {
       long ctx = NVGRenderer.get().ctx();
+      if (ctx == 0L) {
+         return -1;
+      }
       ByteBuffer zero = MemoryUtil.memCalloc(width * height * 4);
       try {
          return NanoVG.nvgCreateImageRGBA(ctx, width, height, 32, zero);

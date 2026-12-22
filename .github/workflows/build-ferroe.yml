@@ -23,21 +23,8 @@ jobs:
         working-directory: mods/ferroe
         run: gradle build --no-daemon --stacktrace
       - name: Name jar with version
-        run: cp mods/ferroe/build/libs/neverskid-1.3.0.jar neverskid-v1.3.0.jar
+        run: cp mods/ferroe/build/libs/neverskid-1.4.0.jar neverskid-v1.4.0.jar
       - uses: actions/upload-artifact@v4
         with:
-          name: neverskid-v1.3.0
-          path: neverskid-v1.3.0.jar
-      - name: Publish GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "neverskid-v1.3.0-build${{ github.run_number }}" neverskid-v1.3.0.jar \
-            --target "${{ github.sha }}" \
-            --title "NeverSkid v1.3.0 - Addons section + Tunneler (1.21.11)" \
-            --notes "## What's new
-          - New Addons section in the menu. In Sidebar Glass and Terminal use the Client / Addons switch; in Dropdown iOS there is an Addons panel.
-          - First addon module: Tunneler (from the Gooba addon). It plans strip routes in the Y -50..-44 layer that never repeat, shows them in the world, and scans for bases.
-
-          ## How to use
-          Open the menu with Right Shift, switch to Addons, click Tunneler and turn it on. Dig down to the layer, then follow the cyan route. Orange marks where new routes start, red boxes are base-like chunks. Needs Fabric 1.21.11 + Fabric API."
+          name: neverskid-v1.4.0
+          path: neverskid-v1.4.0.jar

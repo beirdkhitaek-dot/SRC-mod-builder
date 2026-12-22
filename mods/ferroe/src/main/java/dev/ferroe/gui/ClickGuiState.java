@@ -54,7 +54,7 @@ public class ClickGuiState {
     /** True when several category panels share the same crushed x coordinate. */
     private boolean panelsAppearStacked() {
         Category[] order = {
-            Category.COMBAT, Category.MISC, Category.DONUT, Category.RENDER, Category.CLIENT, Category.ADDON
+            Category.COMBAT, Category.MISC, Category.DONUT, Category.RENDER, Category.CLIENT, Category.ADDON, Category.CHUKL_VISUAL
         };
         int sameX = 0;
         float refX = Float.NaN;
@@ -83,7 +83,7 @@ public class ClickGuiState {
         lastLayoutHeight = uiHeight;
 
         Category[] leftOrder = {
-            Category.COMBAT, Category.MISC, Category.DONUT, Category.RENDER, Category.CLIENT, Category.ADDON
+            Category.COMBAT, Category.MISC, Category.DONUT, Category.RENDER, Category.CLIENT, Category.ADDON, Category.CHUKL_VISUAL
         };
         float startX = 12.0F;
         float catY = 52.0F;

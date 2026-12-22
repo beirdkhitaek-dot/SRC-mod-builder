@@ -16,6 +16,8 @@ import java.util.Objects;
 import net.minecraft.client.Minecraft;
 
 public class ClickGuiModule extends Module {
+    public final BooleanSetting lowEnd = addSetting(new BooleanSetting(
+            "Low-end Mode", "Turns off blur, background picture and glow. On by default on phones", dev.ferroe.gui.look.LowEnd.isAndroid()));
     public final BooleanSetting blur = addSetting(new BooleanSetting("Blur", "Blur the world behind the GUI", true));
     public final SliderSetting blurStrength = addSetting(new SliderSetting("Blur Strength", "Background blur amount", 6.0, 1.0, 10.0, 1.0));
     public final ModeSetting font = addSetting(new ModeSetting("Font", "GUI font", "Custom", "Custom", "Soft"));

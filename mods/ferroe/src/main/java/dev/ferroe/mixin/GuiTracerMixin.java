@@ -23,6 +23,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Gui.class)
 public class GuiTracerMixin {
+    @Inject(method = "render", at = @At("TAIL"))
+    private void ferroeclient$fallbackHud(net.minecraft.client.gui.GuiGraphics gg, net.minecraft.client.DeltaTracker dt, CallbackInfo ci) {
+        try {
+            OverlayRenderer.renderFallbackHud(gg);
+        } catch (Throwable ignored) {
+        }
+    }
+
     @Inject(method = "render", at = @At("HEAD"))
     private void ferroeclient$renderTracersBelowHud(CallbackInfo ci) {
         OverlayRenderer.renderBelowScreen();

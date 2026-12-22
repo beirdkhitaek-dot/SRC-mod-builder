@@ -55,6 +55,9 @@ public final class NVGIcons {
 
    private static int loadSvg(String resourcePath) {
       long ctx = NVGRenderer.get().ctx();
+      if (ctx == 0L) {
+         return -1;
+      }
       try (InputStream in = NVGIcons.class.getClassLoader().getResourceAsStream(resourcePath)) {
          if (in == null) {
             FerroeClient.LOGGER.warn("Icon resource missing: {}", resourcePath);

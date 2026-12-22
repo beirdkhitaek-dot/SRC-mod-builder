@@ -112,6 +112,10 @@ public final class ModuleManager {
     public SusChunkFinderModule susChunkFinder;
     public ChunkFinderModule chunkFinder;
     public dev.ferroe.module.modules.addon.TunnelerModule tunneler;
+    public dev.ferroe.module.modules.chuklvisual.GoobaSusChunkModule goobaSusChunk;
+    public dev.ferroe.module.modules.chuklvisual.SusChunkV2Module susChunkV2;
+    public dev.ferroe.module.modules.chuklvisual.ChunkFinderV1Module chunkFinderV1;
+    public dev.ferroe.module.modules.chuklvisual.AmethystEspModule amethystEsp;
 
     public FullbrightModule fullbright;
     public HoleEspModule holeEsp;
@@ -176,6 +180,10 @@ public final class ModuleManager {
         register(chunkFinder = new ChunkFinderModule());
 
         register(tunneler = new dev.ferroe.module.modules.addon.TunnelerModule());
+        register(goobaSusChunk = new dev.ferroe.module.modules.chuklvisual.GoobaSusChunkModule());
+        register(susChunkV2 = new dev.ferroe.module.modules.chuklvisual.SusChunkV2Module());
+        register(chunkFinderV1 = new dev.ferroe.module.modules.chuklvisual.ChunkFinderV1Module());
+        register(amethystEsp = new dev.ferroe.module.modules.chuklvisual.AmethystEspModule());
 
         register(fullbright = new FullbrightModule());
         register(holeEsp = new HoleEspModule());

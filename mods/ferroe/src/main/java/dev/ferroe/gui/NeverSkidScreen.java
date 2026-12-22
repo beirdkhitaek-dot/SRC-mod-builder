@@ -63,7 +63,7 @@ public class NeverSkidScreen extends ClickGuiScreen {
     private List<Category> cats() {
         List<Category> out = new ArrayList<>();
         for (Category c : Category.values()) {
-            if ((c == Category.ADDON) == addons) {
+            if (c.isAddon() == addons) {
                 out.add(c);
             }
         }
