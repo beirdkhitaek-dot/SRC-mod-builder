@@ -1,7 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "ferroclient",
-	"version": "1.5.0",
+	"version": "1.5.1",
 	"icon": "assets/ferroclient/icon.png",
 	"name": "NeverSkid",
 	"description": "NeverSkid — customizable menu (terminal, sidebar glass, iOS dropdown) and HUD for Minecraft 1.21.11.",

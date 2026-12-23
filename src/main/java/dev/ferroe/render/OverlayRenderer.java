@@ -38,7 +38,15 @@ public final class OverlayRenderer {
         if (!NVGRenderer.nativeOk()) {
             return Math.max(1.0F, (float) mc.getWindow().getGuiScale());
         }
-        return Math.max(1.0F, (float) mc.getWindow().getHeight() / 1080.0F);
+        // Scale off the smaller of width/height vs a 1920x1080 reference, so a very tall
+        // phone screen or a very small/large desktop window can't blow the HUD/GUI up to
+        // huge or shrink it to unreadable — clamp to a sane, still-responsive range.
+        float h = (float) mc.getWindow().getHeight();
+        float w = (float) mc.getWindow().getWidth();
+        float scale = Math.min(h / 1080.0F, (w / 1920.0F) * 1.35F);
+        if (scale < 0.65F) scale = 0.65F;
+        if (scale > 2.0F) scale = 2.0F;
+        return scale;
     }
 
     /**
