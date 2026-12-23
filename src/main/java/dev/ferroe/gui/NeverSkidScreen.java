@@ -158,10 +158,17 @@ public class NeverSkidScreen extends ClickGuiScreen {
         if (!vg.hasFont()) {
             return;
         }
+        // "GUI Scale" — see ClickGuiScreen.renderNvg for the matching Dropdown-iOS path.
+        float s = guiScale();
+        mx /= s;
+        my /= s;
+        uw /= s;
+        uh /= s;
         layout(uw, uh);
         float t = Math.min(1.0F, (System.currentTimeMillis() - openedAt) / 180.0F);
         Theme th = theme();
         vg.save();
+        vg.scale(s);
         vg.alpha(t);
         GuiLook.drawBackdrop(vg, uw, uh, 1.0F);
         float r = terminal ? 6.0F : 18.0F;
@@ -301,7 +308,7 @@ public class NeverSkidScreen extends ClickGuiScreen {
             stringEditOverlay.mouseClicked(mx, my, button);
             return true;
         }
-        layout(OverlayRenderer.uiWidth(), OverlayRenderer.uiHeight());
+        layout(scaledUiWidth(), scaledUiHeight());
         for (int i = 0; i < 2; i++) {
             if (in(mx, my, scopeBtn[i][0], scopeBtn[i][1], scopeBtn[i][2], scopeBtn[i][3])) {
                 addons = i == 1;
@@ -356,7 +363,7 @@ public class NeverSkidScreen extends ClickGuiScreen {
 
     @Override
     public boolean dispatchPointerPressFromHandler(int button) {
-        press(OverlayRenderer.uiMouseX(), OverlayRenderer.uiMouseY(), button);
+        press(pointerX(), pointerY(), button);
         return true;
     }
 
@@ -383,8 +390,8 @@ public class NeverSkidScreen extends ClickGuiScreen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        float mx = OverlayRenderer.uiMouseX();
-        float my = OverlayRenderer.uiMouseY();
+        float mx = pointerX();
+        float my = pointerY();
         if (in(mx, my, lx, ly, lw, lh)) {
             listScroll -= (float) scrollY * ROW;
         } else if (in(mx, my, sx, sy, sw, sh)) {

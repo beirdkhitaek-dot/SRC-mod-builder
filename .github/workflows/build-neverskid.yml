@@ -19,20 +19,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.8.0"
-      - name: Build jar
+      - name: Build jar (also runs identifier renaming via obfuscateJar)
         run: gradle build --no-daemon --stacktrace
-      - name: Name jar with version
-        run: cp build/libs/neverskid-1.5.1.jar neverskid-v1.5.1.jar
+      - name: Name jars with version
+        run: |
+          cp build/libs/neverskid-1.5.2.jar neverskid-v1.5.2.jar
+          cp build/libs/neverskid-1.5.2-obf.jar neverskid-v1.5.2-renamed.jar
       - uses: actions/upload-artifact@v4
         with:
-          name: neverskid-v1.5.1
-          path: neverskid-v1.5.1.jar
+          name: neverskid-v1.5.2
+          path: |
+            neverskid-v1.5.2.jar
+            neverskid-v1.5.2-renamed.jar
       - name: Private draft (not published)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "neverskid-v1.5.1-test${{ github.run_number }}" neverskid-v1.5.1.jar \
+          gh release create "neverskid-v1.5.2-test${{ github.run_number }}" \
+            neverskid-v1.5.2.jar neverskid-v1.5.2-renamed.jar \
             --draft \
             --target "${{ github.sha }}" \
-            --title "NeverSkid v1.5.1 - PRIVATE test build" \
-            --notes-file RELEASE_NOTES_1.5.1.md
+            --title "NeverSkid v1.5.2 - PRIVATE test build" \
+            --notes-file RELEASE_NOTES_1.5.2.md

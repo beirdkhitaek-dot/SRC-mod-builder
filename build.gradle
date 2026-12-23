@@ -2,8 +2,12 @@ plugins {
 	id 'fabric-loom' version '1.19.7'
 }
 
-version = "1.5.1"
+version = "1.5.2"
 group = "dev.ferroe"
+
+configurations {
+	proguard
+}
 
 base {
 	archivesName = "neverskid"
@@ -28,6 +32,8 @@ dependencies {
 	include(implementation("org.lwjgl:lwjgl-nanovg:3.3.3:natives-linux-arm64"))
 	include(implementation("org.lwjgl:lwjgl-nanovg:3.3.3:natives-macos"))
 	include(implementation("org.lwjgl:lwjgl-nanovg:3.3.3:natives-macos-arm64"))
+
+	proguard "com.guardsquare:proguard-base:7.6.1"
 }
 
 java {
@@ -38,4 +44,42 @@ java {
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 21
 	it.options.compilerArgs += ["-Xmaxerrs", "1000"]
+}
+
+/**
+ * Identifier renaming over the remapped (named-mappings) jar Loom produces.
+ * Random 5-8 char lowercase class/method/field names, descriptors rewritten
+ * consistently, debug attributes stripped. See proguard-rules.pro for the
+ * Fabric entrypoint / Mixin keep-rules.
+ */
+tasks.register("obfuscateJar", JavaExec) {
+	dependsOn tasks.named("remapJar")
+	def inputJar = tasks.named("remapJar").get().archiveFile.get().asFile
+	def outputJar = layout.buildDirectory.file("libs/${base.archivesName.get()}-${version}-obf.jar").get().asFile
+	def runtimeCp = sourceSets.main.runtimeClasspath.filter { it.exists() }
+
+	inputs.file(inputJar)
+	inputs.file("proguard-rules.pro")
+	inputs.file("obfuscation-dictionary.txt")
+	outputs.file(outputJar)
+
+	classpath = configurations.proguard
+	mainClass = "proguard.ProGuard"
+	workingDir = projectDir
+
+	doFirst {
+		def libraryJars = runtimeCp.files.findAll { it.path != inputJar.path }
+				.collect { "-libraryjars \"${it}\"" }.join(" ")
+		args = ([
+			"-injars", inputJar.path,
+			"-outjars", outputJar.path,
+			"@proguard-rules.pro"
+		] + libraryJars.split(" ").toList()).flatten().findAll { it }
+	}
+}
+
+// Wire into `build` so a normal CI build produces the renamed jar too; the
+// plain remapped jar is still uploaded separately so you can tell them apart.
+tasks.named("build") {
+	dependsOn tasks.named("obfuscateJar")
 }

@@ -54,7 +54,7 @@ public class ClickGuiScreen extends Screen implements NvgDrawable {
     public ClickGuiScreen(Screen parent) {
         super(Component.literal("Ferroe Client"));
         this.parent = parent;
-        STATE.ensureDefaultLayout(OverlayRenderer.uiWidth(), OverlayRenderer.uiHeight());
+        STATE.ensureDefaultLayout(scaledUiWidth(), scaledUiHeight());
         ModuleManager modules = FerroeClient.modules();
         ThemeManager themes = FerroeClient.themes();
         for (Category category : Category.values()) {
@@ -67,7 +67,7 @@ public class ClickGuiScreen extends Screen implements NvgDrawable {
     @Override
     public void added() {
         super.added();
-        STATE.onViewportChanged(OverlayRenderer.uiWidth(), OverlayRenderer.uiHeight());
+        STATE.onViewportChanged(scaledUiWidth(), scaledUiHeight());
         STATE.collapseAllModules();
         for (Panel panel : panels) {
             if (panel instanceof CategoryPanel category) {
@@ -92,8 +92,21 @@ public class ClickGuiScreen extends Screen implements NvgDrawable {
         return STATE;
     }
 
-    private ClickGuiModule guiModule() {
+    protected ClickGuiModule guiModule() {
         return FerroeClient.modules().clickGui;
+    }
+
+    /** "GUI Scale" setting — multiplies on top of the base auto UI scale, for this menu only. */
+    protected float guiScale() {
+        return guiModule().guiScale.getFloat();
+    }
+
+    protected float scaledUiWidth() {
+        return OverlayRenderer.uiWidth() / guiScale();
+    }
+
+    protected float scaledUiHeight() {
+        return OverlayRenderer.uiHeight() / guiScale();
     }
 
     /** Close requested by disabling Ferroe+ — avoid toggling the module again. */
@@ -118,7 +131,7 @@ public class ClickGuiScreen extends Screen implements NvgDrawable {
         if (parent != null && parent != this) {
             parent.resize(width, height);
         }
-        STATE.onViewportChanged(OverlayRenderer.uiWidth(), OverlayRenderer.uiHeight());
+        STATE.onViewportChanged(scaledUiWidth(), scaledUiHeight());
     }
 
     @Override
@@ -238,6 +251,13 @@ public class ClickGuiScreen extends Screen implements NvgDrawable {
         if (!vg.hasFont()) {
             return;
         }
+        // "GUI Scale" — everything below this point lays out and hit-tests in a
+        // virtual space divided by it; the vg.scale(s) call re-expands it on screen.
+        float s = guiScale();
+        mouseX /= s;
+        mouseY /= s;
+        uiWidth /= s;
+        uiHeight /= s;
         // Also per frame, not just in the constructor. Opening the GUI while the
         // window is minimised gives a viewport too small to lay out against, and
         // the constructor is the only chance it used to get — so the panels stayed
@@ -248,6 +268,7 @@ public class ClickGuiScreen extends Screen implements NvgDrawable {
             return;
         }
         vg.save();
+        vg.scale(s);
         vg.alpha(t);
         dev.ferroe.gui.look.GuiLook.drawBackdrop(vg, uiWidth, uiHeight, 1.0F);
         // Update panel drag every frame (tick is only 20 Hz — that was the lag).
@@ -288,17 +309,17 @@ public class ClickGuiScreen extends Screen implements NvgDrawable {
     }
 
     private boolean fidgetHit(float mx, float my) {
-        float fx = (OverlayRenderer.uiWidth() - FIDGET_W) / 2.0F;
-        float fy = OverlayRenderer.uiHeight() - FIDGET_H - 14.0F;
+        float fx = (scaledUiWidth() - FIDGET_W) / 2.0F;
+        float fy = scaledUiHeight() - FIDGET_H - 14.0F;
         return mx >= fx && mx <= fx + FIDGET_W && my >= fy && my <= fy + FIDGET_H;
     }
 
-    private float pointerX() {
-        return OverlayRenderer.uiMouseX();
+    protected float pointerX() {
+        return OverlayRenderer.uiMouseX() / guiScale();
     }
 
-    private float pointerY() {
-        return OverlayRenderer.uiMouseY();
+    protected float pointerY() {
+        return OverlayRenderer.uiMouseY() / guiScale();
     }
 
     /**
@@ -318,7 +339,8 @@ public class ClickGuiScreen extends Screen implements NvgDrawable {
             double guiY = minecraft.mouseHandler.ypos()
                     * (double) minecraft.getWindow().getHeight()
                     / (double) Math.max(1, minecraft.getWindow().getScreenHeight());
-            return this.handlePointerPress(OverlayRenderer.guiToUi(guiX), OverlayRenderer.guiToUi(guiY), button);
+            return this.handlePointerPress(
+                    OverlayRenderer.guiToUi(guiX) / guiScale(), OverlayRenderer.guiToUi(guiY) / guiScale(), button);
         }
         return false;
     }
@@ -329,8 +351,8 @@ public class ClickGuiScreen extends Screen implements NvgDrawable {
 
     private boolean handlePointerPress(float mx, float my, int button) {
         NVGRenderer vg = NVGRenderer.get();
-        float uiWidth = OverlayRenderer.uiWidth();
-        float uiHeight = OverlayRenderer.uiHeight();
+        float uiWidth = scaledUiWidth();
+        float uiHeight = scaledUiHeight();
         for (Panel panel : panels) {
             panel.beginLayout(uiWidth, uiHeight);
         }
@@ -407,8 +429,8 @@ public class ClickGuiScreen extends Screen implements NvgDrawable {
             return true;
         }
         if (minecraft != null && minecraft.level == null) {
-            mx = OverlayRenderer.guiToUi(event.x());
-            my = OverlayRenderer.guiToUi(event.y());
+            mx = OverlayRenderer.guiToUi(event.x()) / guiScale();
+            my = OverlayRenderer.guiToUi(event.y()) / guiScale();
             if (this.handlePointerPress(mx, my, event.button())) {
                 return true;
             }
@@ -451,7 +473,7 @@ public class ClickGuiScreen extends Screen implements NvgDrawable {
             return true;
         }
         NVGRenderer vg = NVGRenderer.get();
-        float uiHeight = OverlayRenderer.uiHeight();
+        float uiHeight = scaledUiHeight();
         for (Panel panel : panels) {
             if (panel.bodyHit(vg, mx, my, uiHeight) || panel.headerHit(mx, my)) {
                 panel.onScroll(scrollY);

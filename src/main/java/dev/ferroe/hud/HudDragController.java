@@ -37,7 +37,7 @@ public final class HudDragController {
 
       for (HudManager.Placement p : hud.layout(vg, OverlayRenderer.uiWidth(), OverlayRenderer.uiHeight(), true)) {
          if (p.contains(mx, my)) {
-            float scale = p.component().getScale();
+            float scale = p.component().getScale() * hud.globalScale();
             float lx = (mx - p.x()) / scale;
             float ly = (my - p.y()) / scale;
             if (p.component().onEditPress(lx, ly)) {
@@ -91,7 +91,7 @@ public final class HudDragController {
       if (dragging != null) {
          float uiWidth = OverlayRenderer.uiWidth();
          float uiHeight = OverlayRenderer.uiHeight();
-         float scale = dragging.getScale();
+         float scale = dragging.getScale() * dev.ferroe.FerroeClient.hud().globalScale();
          float w = dragging.measureWidth(vg) * scale;
          float h = dragging.measureHeight(vg) * scale;
          float freeW = Math.max(1.0F, uiWidth - w);

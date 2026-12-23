@@ -19,6 +19,8 @@ public class HudModule extends Module {
             "Module Toasts", "Discovery alerts (debris, chunks, staff, bases, etc.)", true));
     public final SliderSetting notifyDuration = addSetting(new SliderSetting(
             "Notify Duration", "Toast lifetime", 2.5, 1.0, 6.0, 0.5, "s"));
+    public final SliderSetting scale = addSetting(new SliderSetting(
+            "HUD Scale", "Scales every HUD element together, on top of each element's own size", 1.0, 0.5, 2.0, 0.05));
 
     public HudModule() {
         super("HUD", "HUD elements — move via chat (T)", Category.CLIENT);

@@ -27,9 +27,11 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 
 public class HudManager {
     private final List<HudComponent> components = new ArrayList<>();
+    private final HudModule hudModule;
 
     public HudManager(ModuleManager modules, ThemeManager themes, NotificationManager notifications, SpotifyService spotify) {
         HudModule hud = modules.hud;
+        this.hudModule = hud;
         SpotifyHudModule spotifyHud = modules.spotifyHud;
         TargetHudModule targetHud = modules.targetHud;
         components.add(new WatermarkHud(themes, () -> hud.isEnabled() && hud.watermark.get()));
@@ -71,11 +73,17 @@ public class HudManager {
     /** Keep Spotify (and similar bottom HUDs) clear of the vanilla hotbar. */
     private static final float HOTBAR_CLEARANCE = 48.0F;
 
+    /** Global multiplier applied on top of each element's own scale. */
+    public float globalScale() {
+        return hudModule.scale.getFloat();
+    }
+
     public List<Placement> layout(NVGRenderer vg, float uiWidth, float uiHeight, boolean includeHidden) {
         List<Placement> placements = new ArrayList<>();
+        float global = globalScale();
         for (HudComponent component : components) {
             if (includeHidden || component.visible()) {
-                float scale = component.getScale();
+                float scale = component.getScale() * global;
                 float w = component.measureWidth(vg) * scale;
                 float h = component.measureHeight(vg) * scale;
                 float x = component.getFx() * (uiWidth - w);
@@ -99,7 +107,7 @@ public class HudManager {
     }
 
     public void renderPlacement(NVGRenderer vg, Placement p) {
-        float scale = p.component().getScale();
+        float scale = p.component().getScale() * globalScale();
         vg.save();
         vg.translate(Math.round(p.x()), Math.round(p.y()));
         vg.scale(scale);

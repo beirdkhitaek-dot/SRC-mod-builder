@@ -28,6 +28,8 @@ public class ClickGuiModule extends Module {
             "Accent", "Custom accent color (Custom theme)", 0xFFEDEDEF));
     public final ModeSetting guiStyle = addSetting(new ModeSetting(
             "GUI Style", "Pick the menu layout", "Sidebar Glass", "Sidebar Glass", "Terminal", "Dropdown iOS"));
+    public final SliderSetting guiScale = addSetting(new SliderSetting(
+            "GUI Scale", "Scales the whole menu (panels, text, buttons) up or down", 1.0, 0.6, 1.5, 0.05));
     public final ModeSetting fillStyle = addSetting(new ModeSetting(
             "Fill Style", "How panels are filled", "Gradient", "Gradient", "Solid", "Glass", "Aurora"));
     public final ColorSetting colorA = addSetting(new ColorSetting("Color A", "Gradient start (black by default)", 0xFF0A0A0C));
