@@ -74,9 +74,16 @@ tasks.register("obfuscateJar", JavaExec) {
 		argList << "-injars" << inputJar.path
 		argList << "-outjars" << outputJar.path
 		// The JDK's own classes (java.lang.*, etc.) aren't on runtimeClasspath on a
-		// modular JDK -- they have to be pulled from java.base's jmod explicitly.
-		def javaBaseJmod = "${System.getProperty('java.home')}/jmods/java.base.jmod(!**.jar;!module-info.class)"
-		argList << "-libraryjars" << javaBaseJmod
+		// modular JDK -- pull them from java.base's jmod when this JDK distro ships
+		// one (some minimal/packaged installs don't). If it's missing, skip it:
+		// -dontwarn already tolerates unresolved JDK references since we only
+		// rename here, we don't shrink/optimize against them.
+		def javaBaseJmodFile = new File("${System.getProperty('java.home')}/jmods/java.base.jmod")
+		if (javaBaseJmodFile.exists()) {
+			argList << "-libraryjars" << "${javaBaseJmodFile.path}(!**.jar;!module-info.class)"
+		} else {
+			logger.lifecycle("obfuscateJar: no java.base.jmod at ${javaBaseJmodFile.path}, continuing without JDK library jars (relying on -dontwarn)")
+		}
 		runtimeCp.files.findAll { it.path != inputJar.path }.each {
 			argList << "-libraryjars" << it.path
 		}
