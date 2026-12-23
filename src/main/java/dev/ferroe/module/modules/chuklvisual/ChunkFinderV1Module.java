@@ -34,7 +34,7 @@ public class ChunkFinderV1Module extends ChuklVisualModule {
     public final ColorSetting color = addSetting(new ColorSetting("Chunk Color", "Highlight color", 0xC8A0D429));
     public final SliderSetting chunkAlpha = addSetting(new SliderSetting("Chunk Alpha", "Opacity of the highlight", 200, 0, 255, 1));
     public final BooleanSetting tracers = addSetting(new BooleanSetting("Tracers", "Draw a line to each found chunk", true));
-    public final SliderSetting tracersAlpha = addSetting(new SliderSetting("Tracers Alpha", "Opacity of the tracer line", 255, 0, 255, 1)).visibleWhen(this::tracersOn);
+    public final SliderSetting tracersAlpha = addSetting(new SliderSetting("Tracers Alpha", "Opacity of the tracer line", 255, 0, 255, 1));
 
     private final Map<Long, BlockPos> flagged = new ConcurrentHashMap<>();
     private final Map<Long, Long> lastScan = newScanMap();
@@ -42,6 +42,7 @@ public class ChunkFinderV1Module extends ChuklVisualModule {
 
     public ChunkFinderV1Module() {
         super("Chunk Finder v1", "Scans for chunks with a hand-dug, covered-up vein (Gooba-Build-V3 port)");
+        tracersAlpha.visibleWhen(this::tracersOn);
     }
 
     private boolean tracersOn() {

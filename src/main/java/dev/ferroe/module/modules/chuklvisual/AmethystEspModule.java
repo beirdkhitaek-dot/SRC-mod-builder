@@ -251,7 +251,7 @@ public class AmethystEspModule extends ChuklVisualModule {
                 for (int lx = 0; lx < 16; lx++) {
                     for (int lz = 0; lz < 16; lz++) {
                         BlockState state = section.getBlockState(lx, ly, lz);
-                        if (state.getLightEmission(level, pos) > 0) {
+                        if (state.getLightEmission() > 0) {
                             continue;
                         }
                         int x = cp.getMinBlockX() + lx;
