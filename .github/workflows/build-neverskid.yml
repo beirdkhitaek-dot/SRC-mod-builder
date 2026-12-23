@@ -22,17 +22,17 @@ jobs:
       - name: Build jar
         run: gradle build --no-daemon --stacktrace
       - name: Name jar with version
-        run: cp build/libs/neverskid-1.4.0.jar neverskid-v1.4.0.jar
+        run: cp build/libs/neverskid-1.5.0.jar neverskid-v1.5.0.jar
       - uses: actions/upload-artifact@v4
         with:
-          name: neverskid-v1.4.0
-          path: neverskid-v1.4.0.jar
+          name: neverskid-v1.5.0
+          path: neverskid-v1.5.0.jar
       - name: Private draft (not published)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "neverskid-v1.4.0-test${{ github.run_number }}" neverskid-v1.4.0.jar \
+          gh release create "neverskid-v1.5.0-test${{ github.run_number }}" neverskid-v1.5.0.jar \
             --draft \
             --target "${{ github.sha }}" \
-            --title "NeverSkid v1.4.0 - PRIVATE test build" \
-            --notes-file RELEASE_NOTES_1.4.0.md
+            --title "NeverSkid v1.5.0 - PRIVATE test build" \
+            --notes-file RELEASE_NOTES_1.5.0.md

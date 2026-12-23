@@ -4,104 +4,178 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.ferroe.settings.*;
 import dev.ferroe.util.Colors;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 
-/** Gooba Chunk Finder: scores chunks for likely bases (storage, workstations, builder blocks). */
+/**
+ * Gooba Chunk Finder v1: a port of Gooba-Build-V3's
+ * {@code ru.avdeeeeeva.module.impl.donut.ChunkFinder} (Yarn mappings) to Mojang mappings and
+ * Ferroe's module system. Same detection rule as the original: a vein of diorite/andesite/gravel/
+ * sand with nothing above it and solid stone/deepslate... wait, stone on all four sides for its
+ * whole depth is an "enclosed" vein, i.e. a hand-dug staircase or tunnel someone covered back up.
+ * Sand only counts outside desert biomes. Runs as a budgeted per-tick scan rather than the
+ * original's incremental cursor, which keeps it light enough for low-end/Android devices.
+ */
 public class ChunkFinderV1Module extends ChuklVisualModule {
-    public final ModeSetting mode = addSetting(new ModeSetting("Mode", "Mode 1 = fast, Mode 3 = most thorough", "Mode 1", "Mode 1", "Mode 2", "Mode 3"));
-    public final SliderSetting minScore = addSetting(new SliderSetting("Sensitivity", "Score a chunk needs. Lower finds more", 8, 2, 40, 1));
-    public final BooleanSetting chat = addSetting(new BooleanSetting("Chat Alerts", "Tell me in chat when a chunk is found", true));
-    public final ColorSetting color = addSetting(new ColorSetting("Color", "Highlight color", 0xFF50B4FF));
-    public final BooleanSetting tracers = addSetting(new BooleanSetting("Tracers", "Draw a line to each found chunk", true));
-    public final SliderSetting markerY = addSetting(new SliderSetting("Box Height Level", "Y level where the chunk box starts", 70, -64, 320, 1));
-    public final SliderSetting boxHeight = addSetting(new SliderSetting("Box Size", "How tall the chunk box is", 12, 1, 64, 1));
+    private static final int MIN_VEIN_LENGTH_DEFAULT = 3;
 
-    private final Map<Long, Integer> flagged = new ConcurrentHashMap<>();
-    private final Set<Long> notified = ConcurrentHashMap.newKeySet();
+    public final ModeSetting mode = addSetting(new ModeSetting("Mode", "Mode 1 = fast (vein 3), Mode 2 = vein 4, Mode 3 = most thorough (vein 5)", "Mode 1", "Mode 1", "Mode 2", "Mode 3"));
+    public final BooleanSetting chatNotify = addSetting(new BooleanSetting("Chat Notification", "Tell me in chat when a chunk is found", true));
+    public final BooleanSetting sound = addSetting(new BooleanSetting("Sound", "Play a sound when a chunk is found", true));
+    public final ColorSetting color = addSetting(new ColorSetting("Chunk Color", "Highlight color", 0xC8A0D429));
+    public final SliderSetting chunkAlpha = addSetting(new SliderSetting("Chunk Alpha", "Opacity of the highlight", 200, 0, 255, 1));
+    public final BooleanSetting tracers = addSetting(new BooleanSetting("Tracers", "Draw a line to each found chunk", true));
+    public final SliderSetting tracersAlpha = addSetting(new SliderSetting("Tracers Alpha", "Opacity of the tracer line", 255, 0, 255, 1)).visibleWhen(this::tracersOn);
+
+    private final Map<Long, BlockPos> flagged = new ConcurrentHashMap<>();
     private final Map<Long, Long> lastScan = newScanMap();
     private int ticks;
 
     public ChunkFinderV1Module() {
-        super("Chunk Finder v1", "Flags chunks that look like a base (chests, furnaces, beacons...)");
+        super("Chunk Finder v1", "Scans for chunks with a hand-dug, covered-up vein (Gooba-Build-V3 port)");
+    }
+
+    private boolean tracersOn() {
+        return tracers.get();
     }
 
     @Override
     protected void onEnable() {
         flagged.clear();
-        notified.clear();
         lastScan.clear();
     }
 
     @Override
     public void onTick() {
+        var mc = mc();
+        if (mc.level == null || mc.player == null) return;
         if (++ticks % 2 != 0) return;
+
+        if (ticks % 40 == 0) {
+            flagged.keySet().removeIf(key -> {
+                ChunkPos cp = new ChunkPos(key);
+                return mc.level.getChunkSource().getChunkNow(cp.x, cp.z) == null;
+            });
+        }
+
+        int veinLength = switch (mode.get()) {
+            case "Mode 2" -> 4;
+            case "Mode 3" -> 5;
+            default -> MIN_VEIN_LENGTH_DEFAULT;
+        };
+
         scan(lastScan, 5, 3000, (cp, chunk) -> {
-            int s = score(cp, chunk);
-            if (s >= minScore.getInt()) {
-                Integer old = flagged.get(cp.toLong());
-                if (old == null || s > old) {
-                    flagged.put(cp.toLong(), s);
-                    if (chat.get() && notified.add(cp.toLong())) {
-                        chat("Base-like chunk at " + (cp.x * 16 + 8) + " " + (cp.z * 16 + 8) + " (score " + s + ")");
-                    }
-                }
+            long key = cp.toLong();
+            if (flagged.containsKey(key)) return;
+            BlockPos dig = findEnclosedVein(chunk, veinLength);
+            if (dig != null) {
+                flagged.put(key, dig);
+                notifyFlag(dig);
             }
         });
     }
 
-    private int score(ChunkPos cp, LevelChunk chunk) {
-        int s = 0;
-        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        int minY = Math.max(chunk.getMinY(), -64);
-        int maxY = Math.min(chunk.getMaxY(), 160);
-        boolean m2 = mode.is("Mode 2") || mode.is("Mode 3");
-        boolean m3 = mode.is("Mode 3");
-        int stepY = m3 ? 1 : 2;
-        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = minY; y < maxY; y += stepY) {
-            m.set(cp.getMinBlockX() + x, y, cp.getMinBlockZ() + z);
-            Block b = chunk.getBlockState(m).getBlock();
-            if (b == Blocks.AIR || b == Blocks.STONE || b == Blocks.DEEPSLATE) continue;
-            if (b == Blocks.CHEST || b == Blocks.TRAPPED_CHEST || b == Blocks.BARREL) s += 5;
-            else if (b == Blocks.ENDER_CHEST) s += 8;
-            else if (b == Blocks.HOPPER) s += 4;
-            else if (b == Blocks.BEACON) s += 15;
-            else if (b == Blocks.CRAFTING_TABLE) s += 3;
-            else if (b == Blocks.FURNACE || b == Blocks.BLAST_FURNACE || b == Blocks.SMOKER) s += 3;
-            else if (b == Blocks.ENCHANTING_TABLE) s += 6;
-            else if (b == Blocks.ANVIL || b == Blocks.CHIPPED_ANVIL || b == Blocks.DAMAGED_ANVIL) s += 4;
-            else if (b == Blocks.BREWING_STAND) s += 5;
-            else if (b == Blocks.LECTERN) s += 3;
-            else if (b == Blocks.LODESTONE) s += 7;
-            else if (b == Blocks.RESPAWN_ANCHOR) s += 8;
-            else if (b == Blocks.OBSIDIAN) s += 1;
-            else if (b.getDescriptionId().contains("shulker_box")) s += 10;
-            else if (m2 && (b == Blocks.COBBLESTONE || b == Blocks.COBBLED_DEEPSLATE)) s += 1;
-            else if (m2 && (b == Blocks.SPONGE || b == Blocks.WET_SPONGE)) s += 4;
-            else if (m2 && b == Blocks.TNT) s += 3;
-            else if (m3 && (b == Blocks.PISTON || b == Blocks.STICKY_PISTON)) s += 3;
-            else if (m3 && (b == Blocks.REDSTONE_BLOCK || b == Blocks.REDSTONE_WIRE)) s += 1;
-            else if (m3 && (b == Blocks.DISPENSER || b == Blocks.DROPPER)) s += 3;
+    private BlockPos findEnclosedVein(LevelChunk chunk, int veinLength) {
+        var level = mc().level;
+        ChunkPos cp = chunk.getPos();
+        int minY = Math.max(chunk.getMinY(), -60);
+        int maxY = Math.min(chunk.getMaxY() - 1, 40);
+        BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+
+        for (int lx = 1; lx < 15; lx++) {
+            for (int lz = 1; lz < 15; lz++) {
+                for (int y = maxY; y >= minY; y--) {
+                    int x = cp.getMinBlockX() + lx;
+                    int z = cp.getMinBlockZ() + lz;
+                    probe.set(x, y, z);
+                    Block block = chunk.getBlockState(probe).getBlock();
+                    if (!isTarget(block)) continue;
+                    if (block == Blocks.SAND && y >= 50) continue;
+
+                    if (enclosed(chunk, probe, x, y, z, block, veinLength)) {
+                        if (block == Blocks.SAND) {
+                            Biome biome = level.getBiome(probe).value();
+                            if (level.getBiomeManager() != null && biomeIsDesert(level, probe)) continue;
+                        }
+                        return new BlockPos(x, y, z);
+                    }
+                }
+            }
         }
-        return s;
+        return null;
+    }
+
+    private boolean biomeIsDesert(net.minecraft.client.multiplayer.ClientLevel level, BlockPos pos) {
+        return level.getBiome(pos).is(BiomeTags.HAS_DESERT_PYRAMID) || level.getBiome(pos).is(net.minecraft.world.level.biome.Biomes.DESERT);
+    }
+
+    private static boolean isTarget(Block b) {
+        return b == Blocks.DIORITE || b == Blocks.ANDESITE || b == Blocks.GRAVEL || b == Blocks.SAND;
+    }
+
+    /** Above is not the target block, and the column below is solid target for veinLength, boxed in stone on all 4 sides. */
+    private boolean enclosed(LevelChunk chunk, BlockPos.MutableBlockPos probe, int x, int y, int z, Block target, int required) {
+        var level = mc().level;
+        if (blockAt(level, chunk, probe, x, y + 1, z) == target) return false;
+        for (int depth = 1; depth < required; depth++) {
+            if (blockAt(level, chunk, probe, x, y - depth, z) != target) return false;
+        }
+        int length = required;
+        while (length <= 21 && blockAt(level, chunk, probe, x, y - length, z) == target) length++;
+        for (int depth = 0; depth < length; depth++) {
+            int yy = y - depth;
+            if (blockAt(level, chunk, probe, x - 1, yy, z) != Blocks.STONE
+                    || blockAt(level, chunk, probe, x + 1, yy, z) != Blocks.STONE
+                    || blockAt(level, chunk, probe, x, yy, z - 1) != Blocks.STONE
+                    || blockAt(level, chunk, probe, x, yy, z + 1) != Blocks.STONE) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private Block blockAt(net.minecraft.client.multiplayer.ClientLevel level, LevelChunk chunk, BlockPos.MutableBlockPos probe, int x, int y, int z) {
+        probe.set(x, y, z);
+        if (y < chunk.getMinY() || y >= chunk.getMaxY()) return Blocks.AIR;
+        if ((x >> 4) == chunk.getPos().x && (z >> 4) == chunk.getPos().z) {
+            return chunk.getBlockState(probe).getBlock();
+        }
+        if (level == null || !level.hasChunk(x >> 4, z >> 4)) return Blocks.AIR;
+        return level.getBlockState(probe).getBlock();
+    }
+
+    private void notifyFlag(BlockPos dig) {
+        var mc = mc();
+        if (mc.player == null) return;
+        if (chatNotify.get()) {
+            chat("Chunk Found at " + dig.getX() + ", " + dig.getY() + ", " + dig.getZ());
+        }
+        if (sound.get()) {
+            mc.player.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.2F, 1.2F);
+        }
     }
 
     @Override
     public void renderWorld(MultiBufferSource.BufferSource b, PoseStack ps, Vec3 cam) {
-        int c = Colors.withAlpha(color.get(), 0.9F);
-        double y = markerY.get();
-        double h = boxHeight.get();
-        for (long key : flagged.keySet()) {
-            ChunkPos cp = new ChunkPos(key);
-            chunkBox(b, ps, cam, cp, y, h, c);
-            if (tracers.get()) tracerTo(b, ps, cam, cp.getMinBlockX() + 8, y + h / 2.0, cp.getMinBlockZ() + 8, c);
+        if (flagged.isEmpty()) return;
+        int fillColor = Colors.withAlpha(color.get(), chunkAlpha.getInt() / 255.0F);
+        for (var entry : flagged.entrySet()) {
+            ChunkPos cp = new ChunkPos(entry.getKey());
+            BlockPos dig = entry.getValue();
+            chunkBox(b, ps, cam, cp, 60.0, 0.05, fillColor);
+            if (tracers.get()) {
+                int tColor = Colors.withAlpha(color.get(), tracersAlpha.getInt() / 255.0F);
+                tracerTo(b, ps, cam, dig.getX() + 0.5, dig.getY() + 0.5, dig.getZ() + 0.5, tColor);
+            }
         }
     }
 }
