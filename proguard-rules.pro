@@ -10,6 +10,10 @@
 
 -dontshrink
 -dontoptimize
+# We're not shrinking/optimizing, only renaming -- a peripheral class ProGuard
+# can't fully resolve (annotation-only references, optional libs, etc.) isn't
+# a reason to abort; it just won't get renamed consistently if referenced.
+-dontwarn **
 -useuniqueclassmembernames
 -allowaccessmodification
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions

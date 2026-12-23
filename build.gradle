@@ -68,13 +68,20 @@ tasks.register("obfuscateJar", JavaExec) {
 	workingDir = projectDir
 
 	doFirst {
-		def libraryJars = runtimeCp.files.findAll { it.path != inputJar.path }
-				.collect { "-libraryjars \"${it}\"" }.join(" ")
-		args = ([
-			"-injars", inputJar.path,
-			"-outjars", outputJar.path,
-			"@proguard-rules.pro"
-		] + libraryJars.split(" ").toList()).flatten().findAll { it }
+		// JavaExec passes args straight to the process (no shell), so no quoting
+		// here -- each path is its own list element, used as-is.
+		def argList = []
+		argList << "-injars" << inputJar.path
+		argList << "-outjars" << outputJar.path
+		// The JDK's own classes (java.lang.*, etc.) aren't on runtimeClasspath on a
+		// modular JDK -- they have to be pulled from java.base's jmod explicitly.
+		def javaBaseJmod = "${System.getProperty('java.home')}/jmods/java.base.jmod(!**.jar;!module-info.class)"
+		argList << "-libraryjars" << javaBaseJmod
+		runtimeCp.files.findAll { it.path != inputJar.path }.each {
+			argList << "-libraryjars" << it.path
+		}
+		argList << "@proguard-rules.pro"
+		args = argList
 	}
 }
 
