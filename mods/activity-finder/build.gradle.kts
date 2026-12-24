@@ -96,20 +96,26 @@ tasks {
             )
         )
     }
+}
 
-    // Name-obfuscation pass over the normal remapped jar. Does not shrink or
-    // change behavior; it only renames internal classes/members so the jar
-    // is harder to casually decompile. The Meteor entrypoint (ActivityFinder)
-    // keeps its name since fabric.mod.json loads it by string.
-    register<ProGuardTask>("proguardJar") {
-        dependsOn("remapJar")
-        injars(tasks.named("remapJar").map { (it as org.gradle.api.tasks.bundling.Jar).archiveFile.get() })
-        outjars(layout.buildDirectory.file("libs/${archivesBaseName}-${project.version}-protected.jar"))
+// Name-obfuscation pass over the normal remapped jar. Does not shrink or
+// change behavior; it only renames internal classes/members so the jar
+// is harder to casually decompile. The Meteor entrypoint (ActivityFinder)
+// keeps its name since fabric.mod.json loads it by string.
+tasks.register<ProGuardTask>("proguardJar") {
+    dependsOn(tasks.named("remapJar"))
 
-        libraryjars(configurations.named("runtimeClasspath"))
-        val javaHome = System.getProperty("java.home")
-        libraryjars("$javaHome/jmods/java.base.jmod", mapOf("jarfilter" to "!**.jar", "filter" to "!module-info.class"))
-
-        configuration("proguard-rules.pro")
+    doFirst {
+        val remapJarFile = (tasks.named("remapJar").get() as org.gradle.api.tasks.bundling.Jar)
+            .archiveFile.get().asFile
+        injars(remapJarFile)
     }
+
+    outjars(layout.buildDirectory.file("libs/${archivesBaseName}-${project.version}-protected.jar").get().asFile)
+
+    libraryjars(configurations.getByName("runtimeClasspath"))
+    val javaHome = System.getProperty("java.home")
+    libraryjars("$javaHome/jmods/java.base.jmod", mapOf("jarfilter" to "!**.jar", "filter" to "!module-info.class"))
+
+    configuration("proguard-rules.pro")
 }
