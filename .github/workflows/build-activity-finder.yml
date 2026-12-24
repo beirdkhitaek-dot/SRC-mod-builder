@@ -25,7 +25,7 @@ jobs:
       - name: Obfuscate with ProGuard
         working-directory: mods/activity-finder
         run: |
-          gradle proguardJar --no-daemon --stacktrace
+          gradle proguardJar --no-daemon --stacktrace --no-configuration-cache
           cp build/libs/activity-finder-1.0.2-protected.jar build/libs/activity-finder-1.0.2.jar
       - uses: actions/upload-artifact@v4
         with:

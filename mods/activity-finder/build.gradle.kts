@@ -88,7 +88,7 @@ tasks.register<ProGuardTask>("proguardJar") {
     dependsOn(tasks.named("remapJar"))
 
     doFirst {
-        val remapJarFile = (tasks.named("remapJar").get() as org.gradle.api.tasks.bundling.Jar)
+        val remapJarFile = (tasks.named("remapJar").get() as org.gradle.api.tasks.bundling.AbstractArchiveTask)
             .archiveFile.get().asFile
         injars(remapJarFile)
     }
