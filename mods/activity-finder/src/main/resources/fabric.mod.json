@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "activity-finder",
+  "version": "${version}",
+  "name": "Activity Finder",
+  "description": "Detects player activity leaking through anti-ESP systems and renders scored chunks with dig-down hotspots.",
+  "authors": [
+    "ActivityFinder"
+  ],
+  "contact": {
+    "sources": "https://github.com/example/activity-finder"
+  },
+  "icon": "assets/activityfinder/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "meteor": [
+      "com.example.activityfinder.ActivityFinder"
+    ]
+  },
+  "mixins": [
+    "activity-finder.mixins.json"
+  ],
+  "custom": {
+    "meteor-client:color": "0,255,120",
+    "modmenu": {
+      "parent": {
+        "id": "meteor-client"
+      }
+    }
+  },
+  "depends": {
+    "java": ">=${jdk_version}",
+    "minecraft": "${minecraft_version}",
+    "meteor-client": "*"
+  }
+}
