@@ -1,13 +1,16 @@
 {
   "schemaVersion": 1,
   "id": "petey-paid",
-  "version": "1.0.3",
+  "version": "${version}",
   "name": "Petey+",
   "description": "Petey's TunnelFly Base Finder and Staff Alerts. Needs Petey Client. Extracted standalone.",
   "authors": ["Petey"],
   "license": "All-Rights-Reserved",
   "environment": "client",
   "entrypoints": {
+    "preLaunch": [
+      "com.petey.paid.mobile.MobilePreLaunch"
+    ],
     "petey-addon": [
       "com.petey.paid.PeteyPaid"
     ]

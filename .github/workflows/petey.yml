@@ -1,11 +1,14 @@
-name: Petey (decompile client + build addon)
+name: Petey (decompile client + build addon + mobile)
 on:
   workflow_dispatch:
   push:
-    branches: [decompile-petey]
+    branches: [decompile-petey, mobile-support]
 
 permissions:
   contents: read
+
+# The Petey client is "All Rights Reserved". Nothing here is published: every output
+# is a private Actions artifact (kept 14 days) of this private repo.
 
 jobs:
   decompile:
@@ -47,7 +50,7 @@ jobs:
           retention-days: 14
 
   build-addon:
-    name: Build addon
+    name: Build addon (Petey+ with mobile support)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -66,6 +69,74 @@ jobs:
           ls -la build/libs
       - uses: actions/upload-artifact@v4
         with:
-          name: petey-paid-1.0.3
-          path: addon/build/libs/petey-paid-1.0.3.jar
+          name: petey-paid-mobile
+          path: |
+            addon/build/libs/petey-paid-*.jar
+            !addon/build/libs/*-sources.jar
+          if-no-files-found: error
+          retention-days: 14
+
+  patch-client:
+    name: Patch client (skip ImGui on phones)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Patch
+        working-directory: petey-patch
+        run: |
+          mkdir -p libs build
+          M=https://repo1.maven.org/maven2
+          curl -sSfL -o libs/asm.jar      $M/org/ow2/asm/asm/9.7/asm-9.7.jar
+          curl -sSfL -o libs/asm-tree.jar $M/org/ow2/asm/asm-tree/9.7/asm-tree-9.7.jar
+          SUFFIX=$(tr -d '[:space:]' < VERSION)
+          javac --release 21 -cp libs/asm.jar:libs/asm-tree.jar -d build PatchClient.java
+          java -cp build:libs/asm.jar:libs/asm-tree.jar PatchClient \
+            ../jars/petey-client-1.0.3.jar "build/petey-client-1.0.3-${SUFFIX}.jar" "$SUFFIX"
+          unzip -tq "build/petey-client-1.0.3-${SUFFIX}.jar"
+          javap -p -c -cp "build/petey-client-1.0.3-${SUFFIX}.jar" com.petey.core.imgui.ImGuiManager | grep -c 'petey.plainmenu'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: petey-client-mobile
+          path: petey-patch/build/petey-client-1.0.3-*.jar
+          if-no-files-found: error
+          retention-days: 14
+
+  imgui-natives-arm64:
+    name: Try to build ImGui natives for linux aarch64 (best effort)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install cross compiler and ant
+        run: sudo apt-get update && sudo apt-get install -y g++-aarch64-linux-gnu ant
+      - name: Get imgui-java 1.90.0 (public MIT-licensed project)
+        run: git clone --recurse-submodules --depth 1 --branch v1.90.0 https://github.com/SpaiR/imgui-java.git
+      - name: Point the Linux target at aarch64
+        working-directory: imgui-java
+        run: |
+          F=buildSrc/src/main/groovy/tool/generator/GenerateLibs.groovy
+          sed -i 's/BuildTarget.newDefaultTarget(Os.Linux, Architecture.Bitness._64)/BuildTarget.newDefaultTarget(Os.Linux, Architecture.Bitness._64, Architecture.ARM)/' "$F"
+          grep -n 'Os.Linux' "$F"
+      - name: Build
+        working-directory: imgui-java
+        run: ./gradlew imgui-binding:generateLibs -Denvs=linux -Dlocal --no-daemon
+      - name: Check it really is aarch64
+        working-directory: imgui-java
+        run: |
+          SO=$(find . -name 'libimgui-java64.so' | head -1)
+          test -n "$SO"
+          file "$SO" | tee /dev/stderr | grep -q 'ARM aarch64'
+          mkdir -p ../out && cp "$SO" ../out/libimgui-java64.so
+          printf 'Use with -Dimgui.library.path=<folder holding libimgui-java64.so>\nUntested on a phone.\n' > ../out/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: imgui-natives-linux-aarch64
+          path: out/
           retention-days: 14
