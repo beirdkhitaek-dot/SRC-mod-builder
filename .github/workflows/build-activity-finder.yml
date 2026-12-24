@@ -15,10 +15,10 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 25
+          java-version: 21
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "9.8.0"
+          gradle-version: "9.2.0"
       - name: Build jar
         working-directory: mods/activity-finder
         run: gradle build --no-daemon --stacktrace
@@ -26,16 +26,16 @@ jobs:
         working-directory: mods/activity-finder
         run: |
           gradle proguardJar --no-daemon --stacktrace
-          cp build/libs/activity-finder-1.0.1-protected.jar build/libs/activity-finder-1.0.1.jar
+          cp build/libs/activity-finder-1.0.2-protected.jar build/libs/activity-finder-1.0.2.jar
       - uses: actions/upload-artifact@v4
         with:
-          name: activity-finder-1.0.1.jar
-          path: mods/activity-finder/build/libs/activity-finder-1.0.1.jar
+          name: activity-finder-1.0.2.jar
+          path: mods/activity-finder/build/libs/activity-finder-1.0.2.jar
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="activity-finder-v1.0.1-build${{ github.run_number }}"
-          gh release create "$TAG" mods/activity-finder/build/libs/activity-finder-1.0.1.jar \
-            --title "activity-finder 1.0.1 (Fabric 1.21.11)" \
-            --notes "Activity Finder 1.0.1 for Fabric 1.21.11 (Meteor Client addon, client-side). What's new: Chunk Finder now checks that Base Finder is actually enabled before rendering, and warns you in chat if you turn it on alone with nothing to show. Jar obfuscated with ProGuard (names only, no behavior change). How to use: put the jar in your mods folder alongside Meteor Client and Fabric API; enable Base Finder to scan, then Chunk Finder to render the results."
+          TAG="activity-finder-v1.0.2-build${{ github.run_number }}"
+          gh release create "$TAG" mods/activity-finder/build/libs/activity-finder-1.0.2.jar \
+            --title "activity-finder 1.0.2 (Fabric 1.21.11)" \
+            --notes "Activity Finder 1.0.2 for Fabric 1.21.11 (Meteor Client addon, client-side). What's new: fixed the build (the uploaded source targeted a nonexistent Minecraft version/mappings combo, so it never actually compiled); now built against Minecraft 1.21.11 with yarn mappings, matching the rest of the addon lineup. Chunk Finder now checks that Base Finder is actually enabled before rendering, and warns you in chat if you turn it on alone with nothing to show. Jar obfuscated with ProGuard (names only, no behavior change). How to use: put the jar in your mods folder alongside Meteor Client and Fabric API; enable Base Finder to scan, then Chunk Finder to render the results."
