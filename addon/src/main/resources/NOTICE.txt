@@ -1,0 +1,3 @@
+A few modules are ported from other public addons. Those
+parts stay their authors' work and this license doesn't
+cover them.
