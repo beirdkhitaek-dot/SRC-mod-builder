@@ -115,7 +115,7 @@ tasks.register<ProGuardTask>("proguardJar") {
 
     libraryjars(configurations.getByName("runtimeClasspath"))
     val javaHome = System.getProperty("java.home")
-    libraryjars("$javaHome/jmods/java.base.jmod", mapOf("jarfilter" to "!**.jar", "filter" to "!module-info.class"))
+    libraryjars(mapOf("jarfilter" to "!**.jar", "filter" to "!module-info.class"), "$javaHome/jmods/java.base.jmod")
 
     configuration("proguard-rules.pro")
 }
