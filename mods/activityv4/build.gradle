@@ -1,0 +1,25 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.20.2'
+}
+
+version = project.mod_version
+group = 'dev.activityv4'
+base.archivesName = 'ActivityV4'
+
+loom {
+    accessWidenerPath = file('src/main/resources/activityv4.accesswidener')
+    // The mixin plugin returns no refmap, so mixin targets are remapped straight into the classes.
+    mixin.useLegacyMixinAp = false
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = 21
+}

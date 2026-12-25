@@ -1,0 +1,4 @@
+ClarityExtended.ttf  - subset of DejaVu Sans (see LICENSE-DejaVu.txt)
+ClarityExtended2.ttf - subset of GNU FreeFont FreeSans (GPLv3 with font exception: https://www.gnu.org/software/freefont/license.html)
+ClarityCJK.ttf       - subset of Noto Sans CJK SC, converted to TrueType outlines (SIL Open Font License 1.1: https://openfontlicense.org)
+coverage.bin         - codepoint ranges covered by the bundled fonts (generated)

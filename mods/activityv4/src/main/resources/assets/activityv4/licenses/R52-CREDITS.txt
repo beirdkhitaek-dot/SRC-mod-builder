@@ -1,0 +1,6 @@
+Lucid r52 source credits
+
+Clarity: menu/canvas/control/animation/theme/text editing source and bundled font assets, supplied by the user. Font licenses are in assets/lucid/fonts.
+Anubis (GPL-3.0): selected AntiVanish detection, heuristics, text, shard tracking and Donut region mapping sources, supplied by the user; adapted to Lucid. Existing GPL license text is retained in assets/haker/licenses.
+Original LC logo restored from the supplied earlier Lucid JAR.
+New sound marker history/rendering and unified notification/backend/merge code implemented for this update.

@@ -1,0 +1,16 @@
+Lucid UI/media refinement, 2026-11-10
+
+Clarity: selected readable Anim, LyricClock, BeatAnalyzer FFT, SkyProgram and
+procedural sky shader sources from the user-supplied clarity_client.zip.
+These portions were adapted to Lucid's Fabric 1.21.11 / Yarn renderer and lifecycle.
+No Clarity accounts, authentication, loader, updater or native bootstrap is used.
+
+Corz: prior panel proportions and spring motion, further adapted for Lucid's
+compact cards and existing module registry. Original attribution is retained.
+
+Outfit font: SIL Open Font License, accompanying OFL-Outfit.txt.
+Lucid geometric LC mark: original vector artwork for this update.
+The JNI/WASAPI companion is original Lucid source in native/lucid_core.c.
+
+Prior Anubis adaptation credits and GPL text remain under assets/haker/licenses.
+Required licenses and acknowledgements are retained; product-facing names use Lucid.

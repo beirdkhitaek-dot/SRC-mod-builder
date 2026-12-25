@@ -1,0 +1,1 @@
+{"plugin":"dev.activityv4.license.AuthMixinPlugin","required":true,"compatibilityLevel":"JAVA_21","package":"dev.activityv4.mixin","client":["ClientConnectionMixin","ClientPlayNetworkHandlerMixin","ClientWorldMixin","RenderLayerInvoker"],"injectors":{"defaultRequire":1}}
