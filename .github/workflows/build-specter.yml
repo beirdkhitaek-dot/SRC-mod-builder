@@ -1,0 +1,49 @@
+name: Build specter (Fabric 1.21.11)
+on:
+  push:
+    paths: ['mods/specter/**', '.github/workflows/build-specter.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.0"
+      - name: Build jar
+        working-directory: mods/specter
+        run: gradle build --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: specter-1.21.11-1.0.0.jar
+          path: mods/specter/build/libs/specter-1.21.11-1.0.0.jar
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="specter-v1.21.11-1.0.0-build${{ github.run_number }}"
+          gh release create "$TAG" mods/specter/build/libs/specter-1.21.11-1.0.0.jar \
+            --title "Specter 1.21.11-1.0.0: first 1.21.11 port" \
+            --notes "## What's new
+          First Specter Client build for Minecraft 1.21.11, ported from upstream Specter (26.3) as a Meteor Client addon.
+
+          Included this release:
+          - Reach: extra entity/block reach, same as upstream.
+          - Auto Reconnect: rejoins the last server after a disconnect (the auto-trigger mixin isn't wired up yet in this build - see mods/specter/README.md).
+
+          Everything else from upstream Specter (core framework reskin, ESP, PvP assist, movement, the renderpearl/Atmosphere GPU-pipeline modules) is dropped or not yet ported in this build - see mods/specter/README.md for the full list and why.
+
+          ## How to use
+          1. Install Fabric Loader 0.20.1+ and Fabric API 0.141.6+1.21.11 for Minecraft 1.21.11.
+          2. Install Meteor Client (1.21.11 build) - this jar is an addon, it does not work standalone.
+          3. Drop this jar into your mods folder alongside both of the above.
+          4. Open the Meteor GUI (Right Shift by default) - the new modules are under the 'Specter' category."
