@@ -19,31 +19,42 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.8.0"
+      - name: Read mod version from gradle.properties
+        working-directory: mods/specter
+        run: echo "SPECTER_VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)" >> "$GITHUB_ENV"
       - name: Build jar
         working-directory: mods/specter
         run: gradle build --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: specter-1.21.11-1.0.0.jar
-          path: mods/specter/build/libs/specter-1.21.11-1.0.0.jar
+          name: specter-${{ env.SPECTER_VERSION }}.jar
+          path: mods/specter/build/libs/specter-${{ env.SPECTER_VERSION }}.jar
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="specter-v1.21.11-1.0.0-build${{ github.run_number }}"
-          gh release create "$TAG" mods/specter/build/libs/specter-1.21.11-1.0.0.jar \
-            --title "Specter 1.21.11-1.0.0: first 1.21.11 port" \
+          TAG="specter-v${SPECTER_VERSION}-build${{ github.run_number }}"
+          gh release create "$TAG" "mods/specter/build/libs/specter-${SPECTER_VERSION}.jar" \
+            --title "Specter ${SPECTER_VERSION}: combat and ESP batch" \
             --notes "## What's new
-          First Specter Client build for Minecraft 1.21.11, ported from upstream Specter (26.3) as a Meteor Client addon.
+          Second Specter build for Minecraft 1.21.11 (${SPECTER_VERSION}), ported from upstream Specter (26.3) as a Meteor Client addon.
 
-          Included this release:
-          - Reach: extra entity/block reach, same as upstream.
-          - Auto Reconnect: rejoins the last server after a disconnect (the auto-trigger mixin isn't wired up yet in this build - see mods/specter/README.md).
+          New in this build:
+          - Combat settings: one shared Combat module holds the target rules (players, hostiles, invisible, armourless), target priority, hotbar switch-back and a debug switch. Turn on Debug to see in chat why a combat module did or did not act.
+          - Triggerbot: hits the player under your crosshair after a human-like reaction delay. You still do the aiming.
+          - Mace Swap: when you fall far enough for a smash, the hit switches to your mace, then switches back.
+          - Shield Breaker: hitting a player who is blocking with a shield switches to an axe for the hit, then switches back.
+          - W-Tap: lets go of forward for a moment after each sprint hit so the next hit is a sprint hit again (W Tap or S Tap).
+          - Jump Reset: jumps on the tick after a knockback, to take less knockback.
+          - Block Highlight: a smooth outline on the block you look at, with optional pulse, rainbow and mining progress.
+          - Hole ESP: boxes long vertical 1x1 and 3x1 shafts in loaded chunks.
 
-          Everything else from upstream Specter (core framework reskin, ESP, PvP assist, movement, the renderpearl/Atmosphere GPU-pipeline modules) is dropped or not yet ported in this build - see mods/specter/README.md for the full list and why.
+          Carried over from 1.0.0: Reach (unchanged). Auto Reconnect is still missing its trigger hook, so it only reconnects after a manual trigger (see mods/specter/README.md).
 
           ## How to use
           1. Install Fabric Loader 0.20.1+ and Fabric API 0.141.6+1.21.11 for Minecraft 1.21.11.
-          2. Install Meteor Client (1.21.11 build) - this jar is an addon, it does not work standalone.
+          2. Install Meteor Client (1.21.11 build). This jar is an addon and does not work without Meteor.
           3. Drop this jar into your mods folder alongside both of the above.
-          4. Open the Meteor GUI (Right Shift by default) - the new modules are under the 'Specter' category."
+          4. Open the Meteor GUI (Right Shift by default). The new modules are under the 'Specter' category. Start with the 'Combat' module's settings: it controls who the combat modules may hit.
+
+          See mods/specter/README.md for what is ported, what is dropped, and why."
