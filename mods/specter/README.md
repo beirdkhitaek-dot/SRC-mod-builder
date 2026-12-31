@@ -19,72 +19,118 @@ anything real in one pass. The task brief itself suggested the lower-risk altern
 does: depend on the **stock Meteor Client 1.21.11 build** for all of the framework (`Module`, `SettingGroup`,
 `Category`, the GUI/HUD/commands/ModMenu integration) and add Specter's own gameplay modules as a normal Meteor
 addon on top, the same way `meteordevelopment.meteorclient.systems.modules.Module` subclasses work in any other
-Meteor addon. This is directly analogous to the Meteor-addon projects already in this account's other repos.
+Meteor addon.
 
-Concretely: `com.jfant.specter.core.settings.*` / `com.jfant.specter.core.systems.modules.Module` calls in
-upstream source become `meteordevelopment.meteorclient.settings.*` / `meteordevelopment.meteorclient.systems.
-modules.Module` here, and Specter's own `SpecterCore.EVENT_BUS` becomes Meteor's module lifecycle / Fabric
-events where a 1:1 equivalent exists.
+Concretely, upstream's `com.jfant.specter.core.settings.*` / `core.systems.modules.Module` /
+`core.events.*` become `meteordevelopment.meteorclient.settings.*` / `...systems.modules.Module` /
+`...events.*`, Specter's `SpecterCore.mc` becomes `Minecraft.getInstance()`, and `SpecterCore.EVENT_BUS` becomes
+`MeteorClient.EVENT_BUS`.
 
-**Dependency caveat**: `gradle.properties` pins `meteor_client_version=1.21.11-21` and `build.gradle` adds
-`https://maven.meteordev.org/releases`. This environment's network policy blocks Maven Central, the Fabric
-Loom/Gradle plugin portal and (untested) the Meteor maven host, so this could not be verified against a live
-artifact listing or resolved locally (see "Build status" below). Treat the version string as a best-effort
-guess from the public Meteor Client download page (meteorclient.com/archive lists 1.21.11 as "build 86"; the
-exact Maven coordinate/classifier may differ) and expect to adjust it once CI actually resolves the dependency.
+**Dependency**: `gradle.properties` pins `meteor_client_version=1.21.11-SNAPSHOT` and `build.gradle` adds both
+`https://maven.meteordev.org/releases` and `.../snapshots`. This is the same coordinate `mods/activity-finder`
+uses; its CI run resolves Meteor and gets through `compileJava` and `remapJar` against Meteor's classes, so
+the coordinate is known to resolve. (The previous pass guessed `1.21.11-21`; that was replaced.)
 
 ## What's ported
 
-- **Reach** (`modules/Reach.java`) - adds configurable extra entity/block interaction range. Upstream applied
-  this somewhere in the 26.3 interaction-range code; this port instead adds a small mixin
-  (`mixin/PlayerReachMixin.java`) onto `Player.entityInteractionRange()` / `Player.blockInteractionRange()`
-  (the 1.21.11-era Mojang-mapped reach methods), which is the natural 1.21.11 hook point.
-- **Auto Reconnect** (`modules/AutoReconnect.java`) - rejoins the last server after a disconnect. Upstream
-  listened for Specter's own `ServerConnectBeginEvent`; since that event doesn't exist outside Specter's own
-  core, this port is missing the one mixin needed to capture "a connection attempt began" on `ConnectScreen`
-  (see the TODO in the class). The module is real and compiles, but nothing currently calls `remember()`, so
-  until that one mixin is added, auto-reconnect only fires after some other code path has called it manually.
+### Combat (new in 1.1.0)
 
-That's it for this pass - see "What's cut" below for why it stops here rather than covering more of the ~96
-gameplay modules.
+- **Combat** (`modules/CombatSettings.java`): the shared settings page. Targets (players, hostiles, invisible,
+  armourless), target priority, hotbar switch-back, and a debug switch that makes every combat module say in chat
+  why it did or did not act. Its static getters are how the other modules read these settings. The module
+  itself does nothing when toggled.
+- **Triggerbot** (`modules/Triggerbot.java`): hits the player under the crosshair after a reaction delay, with
+  Off / Smart / Only crit modes. You still do the aiming.
+- **Mace Swap** (`modules/MaceSwap.java`): swaps the hit to the best mace in the hotbar when falling far enough
+  for a smash, then swaps back.
+- **Shield Breaker** (`modules/ShieldBreaker.java`): swaps the hit to an axe when the target's shield faces you.
+- **W-Tap** (`modules/WTap.java`): lets go of forward (or taps S) for a tick after each sprint hit.
+- **Jump Reset** (`modules/JumpReset.java`): jumps on the tick after a knockback that hit you.
+
+### ESP / render (new in 1.1.0)
+
+- **Block Highlight** (`modules/BlockHighlight.java`): the block you look at, with a gliding box, fade in and
+  out, pulse / rainbow tint, face-only mode and mining progress.
+  - *Not ported:* upstream's "hide vanilla outline" option. It needs a mixin into the game's block-outline
+    renderer, and this port does not have one yet, so the option is left out rather than shipped as a no-op.
+- **Hole ESP** (`modules/HoleEsp.java`): boxes long vertical 1x1 and 3x1 shafts. Chunks are scanned on a
+  background thread, using Meteor's `ChunkDataEvent` / `BlockUpdateEvent` / `GameLeftEvent`.
+
+### Shared support
+
+- `pvp/Pace`, `pvp/AimMath`, `pvp/AimArbiter`, `pvp/AttackTiming`, `pvp/ActionClaim`, `pvp/SlotReturn`,
+  `pvp/Melee`, `pvp/HoldKey`, `pvp/Targets`, `pvp/CombatState`, `pvp/Hands`, `pvp/Safety`.
+  - `Safety` copies the two self-damage constants from upstream's `BlastMath` (`BlastMath` itself is not ported).
+  - `Hands` is rewritten for 1.21.11's interaction API (see "Unverified calls" below).
+- `render/EspStyle`: the shared fill / outline / distance-fade settings for box ESPs.
+
+### Earlier (1.0.0)
+
+- **Reach** (`modules/Reach.java`) - extra entity/block interaction range. Applied by a small mixin
+  (`mixin/PlayerReachMixin.java`) onto `Player.entityInteractionRange()` / `Player.blockInteractionRange()`.
+- **Auto Reconnect** (`modules/AutoReconnect.java`) - rejoins the last server after a disconnect. Nothing calls
+  `remember()` yet, because the `ConnectScreen` mixin is still a TODO. Until that mixin exists, it only works
+  after a manual `reconnect()` call.
 
 ## What's dropped or stubbed, and why
 
 - **The rest of `com.jfant.specter.core`** (settings framework, GUI, HUD, command system, ModMenu integration):
-  not reimplemented at all - Meteor Client 1.21.11's own equivalents are used directly instead. This is the
-  single biggest scope cut versus the brief's "port the module framework... fully" instruction; it was a
-  deliberate trade for landing something that can actually compile, at the cost of Specter's own skinned
-  config/GUI experience (customers get vanilla Meteor's UI, not a Specter-branded one).
-- **~94 of the ~96 gameplay modules** (`BaseEsp`, `ItemEsp`, `HoleEsp`, `Aimbot`, `AimAssist`, `Triggerbot`,
-  `CrystalPvp`, `AnchorPvp`, `ShieldBreaker`, `MaceSwap`, movement modules, `CombatSettings`, `ElytraSaver`,
-  etc.) are **not ported in this pass**. Each depends on Specter's own `core` event bus, inventory-sync helpers
-  (`InvJob`/`InvSync`/`Hands`/`ActionClaim`/`SlotReturn`), or render helpers (`NametagUtils`, `CardText`) that
-  don't exist outside Specter's own framework; porting any one of them means first porting (or substituting
-  Meteor equivalents for) that supporting code, which this pass did not have scope left for after the core/addon
-  decision above. This is a large, real follow-up: a good next slice would be the simplest self-contained
-  combat/ESP modules first (ones that only touch vanilla state, no inventory automation).
+  not reimplemented. Meteor Client 1.21.11's own equivalents are used directly. Customers get vanilla Meteor's UI,
+  not a Specter-branded one.
+- **HUD "cards" and everything drawn with them**: `render/CardText` (717 lines), `render/CardSpot`,
+  `pvp/PvpCard`, `render/Corner`, and the modules that draw cards: **Totem Counter**, **Opponent Stats**,
+  **Combat Strip**, **Anticheat Alerts**. These depend on `gui.theme.Pal`, `render.PurpleCard` and `HudCards`,
+  none of which were in this batch, and on `NativeImage`/`DynamicTexture` for player heads. Porting them means
+  porting that whole HUD stack first. Meteor's own HUD elements are the natural replacement and are the likely
+  next step.
+- **NoRender** (`modules/NoRender.java`): dropped for this batch. Its module is self-contained, but each effect
+  (fire, underwater, in-block, vignette, portal, pumpkin/snow overlays) needs a mixin into the game's overlay
+  methods. This port would have to guess those method names with no compiler to check, and a wrong
+  `@Inject` target can stop the game from launching. Meteor 1.21.11 already ships a NoRender module with the same
+  overlays, so the upstream one is not needed. If you want it anyway, say so and it becomes a mixin task.
+- **Blast, BlastMath, Placing, MouseTurns** (`pvp/*`): not ported, as scoped. Only needed by crystal / anchor and
+  aim assist, which are not in this batch.
+- **Crystal PvP, Anchor PvP, Aimbot, Aim Assist, and all other modules not listed above**: not ported.
 - **DonutGram** (`build.gradle.kts`'s `generateGramKey` task, the external signing-key file, the whole
   `com.jfant.specter.phone.apps.gram` package): dropped entirely per the task brief - it's signed telemetry/
   anti-piracy infrastructure tied to a key the user doesn't have here, not gameplay.
 - **renderpearl / GpuKit and everything gated on it** (`Atmosphere`, `ColorGrading`, `Bioluminescence`,
-  `Fireflies`'-style marine/sky-shadow effects, the "sky lyrics" module, `DimensionSky`/`Skyboxes` where they
+  `Fireflies`-style marine/sky-shadow effects, the "sky lyrics" module, `DimensionSky`/`Skyboxes` where they
   depend on the GPU bind-group pipeline): dropped per the task brief - no 1.21.11 analog, these are 26.3's new
   GPU renderer only.
-- **SDL3-only input handling**: not encountered in the two modules ported here; flagged as a likely blocker for
-  any future module that reads raw input events directly instead of through Minecraft's own key-binding system.
+- **SDL3-only input handling**: not encountered in the ported modules; `HoldKey` and the input checks use
+  Meteor's `Input.isPressed(KeyMapping)`.
+- **Specter's module categories** (`PVP`, `ESP`, `VISUALS`): all ported modules sit in the single `Specter`
+  category, the same as Reach and Auto Reconnect did in 1.0.0.
+
+## Unverified calls (no compiler available in this pass)
+
+The build could not be run here (see "Build status"). These are the places where a 1.21.11 / Meteor name was chosen
+from memory and should be checked first when CI compiles:
+
+- Meteor: `MeteorClient.EVENT_BUS`, `events.entity.player.AttackEntityEvent` (field `entity`),
+  `events.packets.PacketEvent.Receive` (`packet`), `events.world.TickEvent.Pre/Post`,
+  `events.render.Render3DEvent` (`renderer.box(...)` with 10 args), `events.world.ChunkDataEvent` (field `chunk`),
+  `events.world.BlockUpdateEvent` (field `pos`), `events.game.GameLeftEvent`, `utils.player.InvUtils.swap(int, boolean)`,
+  `utils.player.ChatUtils.infoPrefix(String, String, Object...)`, `systems.friends.Friends.isFriend(Player)`,
+  `utils.misc.input.Input.isPressed(KeyMapping)`, `utils.misc.Keybind.none()/isSet()/isPressed()`,
+  `Module.title`, `Settings.createGroup(String)`, `Setting.visible(Supplier)`, `Setting.onChanged(Consumer)`.
+- Mojang 1.21.11: `ClientboundSetEntityMotionPacket.getId()` / `getMovement()`,
+  `ClientboundEntityEventPacket.getEventId()` / `getEntity(Level)`, `InteractionResult.consumesAction()`,
+  `ItemStack.forEachModifier(EquipmentSlot, BiConsumer)`, `Holder.value()`, `AttributeModifier.Operation.ADD_VALUE`,
+  `MultiPlayerGameMode.getDestroyStage()` / `isDestroying()`, `Player.blockInteractionRange()`,
+  `ChunkPos.asLong(int,int)` / `ChunkPos.getX(long)` / `ChunkPos.getZ(long)`, `ChunkSource.getChunk(int,int,ChunkStatus,boolean)`,
+  `LevelChunkSection.maybeHas(Predicate)` / `hasOnlyAir()`, `LevelHeightAccessor.getSectionsCount()`,
+  `Options.getEffectiveRenderDistance()`.
 
 ## Build status
 
-**Not verified to build in this environment.** `gradle build --no-daemon --stacktrace` was run from
-`mods/specter`; Gradle's dependency resolution needs `plugins.gradle.org`, `repo.maven.apache.org`, and
-`maven.fabricmc.net`, all of which this sandbox's network policy rejects with HTTP 403 (see the agent-proxy
-error in the build log). This is an environment restriction, not a problem in this mod's code - the same would
-happen building `mods/laghelper` from scratch here. The real build/verification path is the GitHub Actions
-workflow at `.github/workflows/build-specter.yml` (modeled on `build-laghelper.yml`), which runs in an
-environment with normal internet access and will surface any remaining compile errors (most likely: the exact
-`meteor-client` Maven coordinate/classifier, and any Meteor API method names guessed here - `Modules.
-registerCategory`, `Module.settings.getDefaultGroup()`, Meteor's own `Category`/`Setting`/`SettingGroup`
-constructors - that may not match the real 1.21.11 Meteor Client API 1:1).
+**Not verified to build in this environment.** Gradle's dependency resolution needs `plugins.gradle.org`,
+`repo.maven.apache.org`, `maven.fabricmc.net` and `maven.meteordev.org`, which this sandbox's network policy blocks.
+Only `javac`'s parser was run against the sources (no parse errors; the only errors are unresolved imports, since
+no Minecraft or Meteor jars are present). The real build check is the GitHub Actions workflow at
+`.github/workflows/build-specter.yml`. That workflow reads the version from `gradle.properties`, so the jar
+name, the release tag and the release title follow `mod_version` automatically.
 
 ## How to build
 
@@ -100,5 +146,6 @@ gradle build --no-daemon --stacktrace
   instead of 26.3 / SDL3 / Loom 1.19.4 / Java 25.
 - Is a Meteor Client addon (requires Meteor Client 1.21.11 installed separately) rather than a standalone client
   with its own GUI/HUD/branding.
-- Ships 2 of upstream's ~96 gameplay modules; no ESP, no PvP-assist modules, no movement modules, no visual/sky
-  modules, no DonutGram telemetry.
+- Ships 10 of upstream's ~96 gameplay modules (Reach, Auto Reconnect, Combat, Triggerbot, Mace Swap, Shield
+  Breaker, W-Tap, Jump Reset, Block Highlight, Hole ESP); no HUD cards, no crystal/anchor/aim modules, no
+  movement modules, no visual/sky modules, no DonutGram telemetry.
