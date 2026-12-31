@@ -151,7 +151,7 @@ public class HoleEsp extends Module {
 
     @EventHandler
     private void onChunkData(ChunkDataEvent event) {
-        LevelChunk chunk = event.chunk;
+        LevelChunk chunk = event.chunk();
         this.submit(chunk.getPos().x, chunk.getPos().z);
     }
 
