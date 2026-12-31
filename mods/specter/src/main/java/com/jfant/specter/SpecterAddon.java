@@ -1,7 +1,9 @@
 package com.jfant.specter;
 
 import com.jfant.specter.modules.AutoReconnect;
+import com.jfant.specter.modules.BlockHighlight;
 import com.jfant.specter.modules.CombatSettings;
+import com.jfant.specter.modules.HoleEsp;
 import com.jfant.specter.modules.JumpReset;
 import com.jfant.specter.modules.MaceSwap;
 import com.jfant.specter.modules.Reach;
@@ -44,6 +46,9 @@ public class SpecterAddon extends MeteorAddon {
         Modules.get().add(new WTap());
         Modules.get().add(new JumpReset());
 
+        // ESP
+        Modules.get().add(new BlockHighlight());
+        Modules.get().add(new HoleEsp());
     }
 
     @Override
