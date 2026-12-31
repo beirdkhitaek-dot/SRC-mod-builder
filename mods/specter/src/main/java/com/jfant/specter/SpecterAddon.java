@@ -1,7 +1,13 @@
 package com.jfant.specter;
 
 import com.jfant.specter.modules.AutoReconnect;
+import com.jfant.specter.modules.CombatSettings;
+import com.jfant.specter.modules.JumpReset;
+import com.jfant.specter.modules.MaceSwap;
 import com.jfant.specter.modules.Reach;
+import com.jfant.specter.modules.ShieldBreaker;
+import com.jfant.specter.modules.Triggerbot;
+import com.jfant.specter.modules.WTap;
 import meteordevelopment.meteorclient.addons.MeteorAddon;
 import meteordevelopment.meteorclient.systems.modules.Category;
 import meteordevelopment.meteorclient.systems.modules.Modules;
@@ -29,6 +35,15 @@ public class SpecterAddon extends MeteorAddon {
 
         Modules.get().add(new Reach());
         Modules.get().add(new AutoReconnect());
+
+        // Combat batch (1.1.0): the shared Combat settings first, then the modules that read them.
+        Modules.get().add(new CombatSettings());
+        Modules.get().add(new Triggerbot());
+        Modules.get().add(new MaceSwap());
+        Modules.get().add(new ShieldBreaker());
+        Modules.get().add(new WTap());
+        Modules.get().add(new JumpReset());
+
     }
 
     @Override
