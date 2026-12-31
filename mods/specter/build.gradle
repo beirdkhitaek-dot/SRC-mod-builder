@@ -12,6 +12,11 @@ repositories {
         name = "meteor-maven"
         url = "https://maven.meteordev.org/releases"
     }
+    // 1.21.11 Meteor builds are published as -SNAPSHOT (same as mods/activity-finder, which builds in CI)
+    maven {
+        name = "meteor-maven-snapshots"
+        url = "https://maven.meteordev.org/snapshots"
+    }
 }
 
 dependencies {
