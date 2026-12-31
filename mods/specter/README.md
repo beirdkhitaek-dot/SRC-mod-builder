@@ -103,10 +103,17 @@ the coordinate is known to resolve. (The previous pass guessed `1.21.11-21`; tha
 - **Specter's module categories** (`PVP`, `ESP`, `VISUALS`): all ported modules sit in the single `Specter`
   category, the same as Reach and Auto Reconnect did in 1.0.0.
 
-## Unverified calls (no compiler available in this pass)
+## Compile-verified, not runtime-verified
 
-The build could not be run here (see "Build status"). These are the places where a 1.21.11 / Meteor name was chosen
-from memory and should be checked first when CI compiles:
+CI run `52874703246` (Gradle `build` on Temurin 25, Meteor `1.21.11-SNAPSHOT`) **compiles**, and the release
+`specter-v1.21.11-1.1.0-build3` was published with `specter-1.21.11-1.1.0.jar`. The compile check confirmed every
+Meteor and Mojang name listed below, except for the two that CI rejected and that were then fixed: `ChunkDataEvent.chunk`
+(now `chunk()`), and `@ModifyReturnValue` in `PlayerReachMixin` (now a vanilla `@Inject`).
+
+Nothing has been run in a game yet. Still to check at runtime: the mixin loads (`specter.mixins.json`), the
+combat modules' timing against a real server, and the Hole ESP scan.
+
+Names that compile but were chosen from memory (check first if behaviour looks wrong):
 
 - Meteor: `MeteorClient.EVENT_BUS`, `events.entity.player.AttackEntityEvent` (field `entity`),
   `events.packets.PacketEvent.Receive` (`packet`), `events.world.TickEvent.Pre/Post`,
@@ -125,12 +132,11 @@ from memory and should be checked first when CI compiles:
 
 ## Build status
 
-**Not verified to build in this environment.** Gradle's dependency resolution needs `plugins.gradle.org`,
-`repo.maven.apache.org`, `maven.fabricmc.net` and `maven.meteordev.org`, which this sandbox's network policy blocks.
-Only `javac`'s parser was run against the sources (no parse errors; the only errors are unresolved imports, since
-no Minecraft or Meteor jars are present). The real build check is the GitHub Actions workflow at
-`.github/workflows/build-specter.yml`. That workflow reads the version from `gradle.properties`, so the jar
-name, the release tag and the release title follow `mod_version` automatically.
+**Builds in CI, not locally.** This sandbox's network policy blocks Gradle's repositories, so the build cannot run
+here. The GitHub Actions workflow `.github/workflows/build-specter.yml` is the real check: it builds on every push
+under `mods/specter/**`, and it publishes a release on success. That workflow reads the version from
+`gradle.properties`, so the jar name, release tag and title follow `mod_version`. The latest run compiled
+(see "Compile-verified" above).
 
 ## How to build
 
